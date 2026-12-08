@@ -58,3 +58,15 @@ public class RedirectResponseException(public val statusCode: Int) :
  */
 public class ServerResponseException(public val statusCode: Int) :
     KoaniException("Server error: $statusCode")
+
+/**
+ * Exception thrown when the OAuth provider returns an authorization error.
+ *
+ * @property error The OAuth error code returned by the provider.
+ * @property errorDescription The optional error description returned by the provider.
+ */
+public class OAuthAuthorizationException(public val error: String, public val errorDescription: String?) :
+    KoaniException(
+        errorDescription?.let { "OAuth authorization failed: $error ($it)" }
+            ?: "OAuth authorization failed: $error"
+    )

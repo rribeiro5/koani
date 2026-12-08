@@ -16,6 +16,7 @@ import io.github.rribeiro5.koani.auth.mapper.toSession
 import io.github.rribeiro5.koani.core.PaginatedList
 import io.github.rribeiro5.koani.core.mapper.toPaginatedList
 import io.github.rribeiro5.koani.di.KoaniContainer
+import io.github.rribeiro5.koani.error.OAuthAuthorizationException
 import io.github.rribeiro5.koani.forum.ForumCategory
 import io.github.rribeiro5.koani.forum.ForumTopic
 import io.github.rribeiro5.koani.forum.ForumTopicDetail
@@ -37,6 +38,7 @@ import io.github.rribeiro5.koani.user.User as UserModel
 import io.github.rribeiro5.koani.manga.Manga as MangaModel
 import io.github.rribeiro5.koani.manga.RankedManga as RankedMangaModel
 import io.github.rribeiro5.koani.manga.mapper.toApiValue as toMangaApiValue
+import io.ktor.http.URLBuilder
 
 /**
  * Creates a [KoaniClient] and optionally configures it with the builder DSL.
@@ -116,6 +118,47 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             get() = container.tokenManager
 
         /**
+         * Builds a MyAnimeList OAuth authorization URL using the PKCE `plain` method.
+         *
+         * The caller must retain [codeVerifier] and [state] for the callback. MyAnimeList
+         * currently supports only the `plain` PKCE challenge method.
+         *
+         * @param redirectUri The redirect URI registered with MyAnimeList, or `null`.
+         * @param codeVerifier The PKCE verifier to use for this authorization request.
+         * @param state Optional CSRF-protection state to validate when handling the callback.
+         * @return The MyAnimeList authorization URL.
+         */
+        public fun buildAuthorizationUrl(
+            redirectUri: String?,
+            codeVerifier: String,
+            state: String? = null,
+        ): String {
+            container.logger.d { "Building authorization URL" }
+            container.logger.v { "Building authorization URL with codeVerifier=${codeVerifier.sanitize()}" }
+            require(redirectUri == null || redirectUri.isNotBlank()) {
+                "Redirect URI cannot be blank".also { container.logger.e(it) }
+            }
+            require(codeVerifier.length in PKCE_MIN_LENGTH..PKCE_MAX_LENGTH) {
+                "PKCE code_verifier length must be between 43 and 128 characters".also { container.logger.e(it) }
+            }
+            require(codeVerifier.all { it in PKCE_UNRESERVED_CHARACTERS }) {
+                "PKCE code_verifier contains an invalid character".also { container.logger.e(it) }
+            }
+            require(state == null || state.isNotBlank()) {
+                "OAuth state cannot be blank".also { container.logger.e(it) }
+            }
+
+            return URLBuilder(AUTHORIZATION_URL).apply {
+                parameters.append("response_type", "code")
+                parameters.append("client_id", clientId)
+                parameters.append("code_challenge", codeVerifier)
+                parameters.append("code_challenge_method", "plain")
+                redirectUri?.let { parameters.append("redirect_uri", it) }
+                state?.let { parameters.append("state", it) }
+            }.buildString()
+        }
+
+        /**
          * Authenticates the user using an authorization code.
          *
          * @param authorizationCode The authorization code obtained from MyAnimeList.
@@ -141,6 +184,75 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             tokenManager.storeTokens(response.accessToken, response.refreshToken)
             container.logger.i { "Successfully authenticated user" }
             return response.toSession()
+        }
+
+        /**
+         * Authenticates the user using the redirect URI returned by MyAnimeList.
+         *
+         * The [redirectUri] and [codeVerifier] must be the same values used to build the
+         * authorization URL. When a state was included in that URL, pass its original
+         * value as [expectedState]; the returned state is checked before exchanging the code.
+         *
+         * @param callbackUri The complete redirect URI received from MyAnimeList.
+         * @param codeVerifier The PKCE verifier used to build the authorization URL.
+         * @param redirectUri The original redirect URI, or `null` if none was sent.
+         * @param expectedState The state sent in the authorization request, or `null` if omitted.
+         * @return The [Session] containing the new tokens.
+         * @see <a href="https://myanimelist.net/apiconfig/references/authorization#step-6-exchange-authorization-code-for-refresh-and-access-tokens">Token Exchange Endpoint</a>
+         */
+        public suspend fun authenticate(
+            callbackUri: String,
+            codeVerifier: String,
+            redirectUri: String?,
+            expectedState: String?,
+        ): Session {
+            container.logger.d { "Extracting authorization code from callback URI" }
+            require(callbackUri.isNotBlank()) {
+                "OAuth callback URI cannot be blank".also { container.logger.e(it) }
+            }
+            require(expectedState == null || expectedState.isNotBlank()) {
+                "OAuth state cannot be blank".also { container.logger.e(it) }
+            }
+
+            val callbackParameters = URLBuilder(callbackUri).parameters.build()
+            fun singleParameter(name: String): String? {
+                val values = callbackParameters.getAll(name) ?: return null
+                require(values.size == 1) {
+                    "OAuth callback must contain exactly one '$name' parameter".also { container.logger.e(it) }
+                }
+                return values.single().also {
+                    require(it.isNotBlank()) {
+                        "OAuth callback '$name' cannot be blank".also { container.logger.e(it) }
+                    }
+                }
+            }
+
+            require(singleParameter("state") == expectedState) {
+                "OAuth callback state does not match the authorization request".also { container.logger.e(it) }
+            }
+
+            val error = singleParameter("error")
+            val authorizationCode = singleParameter("code")
+            require(error == null || authorizationCode == null) {
+                "OAuth callback cannot contain both an error and an authorization code".also { container.logger.e(it) }
+            }
+            if (error != null) {
+                val description = singleParameter("error_description")
+                container.logger.e { "OAuth authorization failed" }
+                throw OAuthAuthorizationException(
+                    error = error,
+                    errorDescription = description,
+                )
+            }
+
+            requireNotNull(authorizationCode) {
+                "OAuth callback is missing authorization code".also { container.logger.e(it) }
+            }
+            return authenticate(
+                authorizationCode = authorizationCode,
+                codeVerifier = codeVerifier,
+                redirectUri = redirectUri,
+            )
         }
 
         /**
@@ -175,6 +287,13 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             container.logger.d { "Logging out user..." }
             tokenManager.clearTokens()
             container.logger.i { "User logged out successfully" }
+        }
+
+        private companion object {
+            const val AUTHORIZATION_URL = "https://myanimelist.net/v1/oauth2/authorize"
+            const val PKCE_MIN_LENGTH = 43
+            const val PKCE_MAX_LENGTH = 128
+            const val PKCE_UNRESERVED_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
         }
     }
 

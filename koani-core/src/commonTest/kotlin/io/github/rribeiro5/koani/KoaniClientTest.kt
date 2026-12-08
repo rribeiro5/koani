@@ -15,6 +15,7 @@ import io.github.rribeiro5.koani.di.fakeContainer
 import io.github.rribeiro5.koani.di.fakeLogWriter
 import io.github.rribeiro5.koani.error.BadRequestException
 import io.github.rribeiro5.koani.error.NotFoundException
+import io.github.rribeiro5.koani.error.OAuthAuthorizationException
 import io.github.rribeiro5.koani.error.UnauthorizedException
 import io.github.rribeiro5.koani.error.dto.ErrorResponses
 import io.github.rribeiro5.koani.forum.dto.ForumResponses
@@ -28,11 +29,14 @@ import io.github.rribeiro5.koani.user.dto.UserResponses
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.URLBuilder
 import io.ktor.http.headersOf
+import io.ktor.http.content.OutgoingContent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalKermitApi::class)
 class KoaniClientTest {
@@ -77,6 +81,91 @@ class KoaniClientTest {
 
     // region Auth tests
     @Test
+    fun `buildAuthorizationUrl should include encoded OAuth and PKCE parameters`() {
+        val subject = createSubject(fakeContainer(clientId = "client id"))
+        val redirectUri = "myapp://oauth/callback"
+        val codeVerifier = "a".repeat(43)
+
+        val url = subject.auth.buildAuthorizationUrl(
+            redirectUri = redirectUri,
+            codeVerifier = codeVerifier,
+            state = "state value",
+        )
+        val parameters = URLBuilder(url).parameters
+
+        assertTrue(url.startsWith("https://myanimelist.net/v1/oauth2/authorize"))
+        assertEquals("code", parameters["response_type"])
+        assertEquals("client id", parameters["client_id"])
+        assertEquals(codeVerifier, parameters["code_challenge"])
+        assertEquals("plain", parameters["code_challenge_method"])
+        assertEquals(redirectUri, parameters["redirect_uri"])
+        assertEquals("state value", parameters["state"])
+    }
+
+    @Test
+    fun `buildAuthorizationUrl should omit redirect URI when null`() {
+        val subject = createSubject(fakeContainer())
+
+        val url = subject.auth.buildAuthorizationUrl(
+            redirectUri = null,
+            codeVerifier = "v".repeat(128),
+        )
+        val parameters = URLBuilder(url).parameters
+
+        assertEquals(null, parameters["redirect_uri"])
+    }
+
+    @Test
+    fun `buildAuthorizationUrl should omit state URI when null`() {
+        val subject = createSubject(fakeContainer())
+
+        val url = subject.auth.buildAuthorizationUrl(
+            redirectUri = "myapp://oauth/callback",
+            codeVerifier = "v".repeat(128),
+            state = null,
+        )
+        val parameters = URLBuilder(url).parameters
+
+        assertEquals(null, parameters["state"])
+    }
+
+    @Test
+    fun `buildAuthorizationUrl should reject blank redirect URI`() {
+        val subject = createSubject(fakeContainer())
+
+        assertFailsWith<IllegalArgumentException> {
+            subject.auth.buildAuthorizationUrl(redirectUri = "", codeVerifier = "v".repeat(50))
+        }
+    }
+
+    @Test
+    fun `buildAuthorizationUrl should reject short code verifier`() {
+        val subject = createSubject(fakeContainer())
+
+        assertFailsWith<IllegalArgumentException> {
+            subject.auth.buildAuthorizationUrl(redirectUri = null, codeVerifier = "too-short")
+        }
+    }
+
+    @Test
+    fun `buildAuthorizationUrl should reject long code verifier`() {
+        val subject = createSubject(fakeContainer())
+
+        assertFailsWith<IllegalArgumentException> {
+            subject.auth.buildAuthorizationUrl(redirectUri = null, codeVerifier = "a".repeat(129))
+        }
+    }
+
+    @Test
+    fun `buildAuthorizationUrl should reject code verifier with reserved characters`() {
+        val subject = createSubject(fakeContainer())
+
+        assertFailsWith<IllegalArgumentException> {
+            subject.auth.buildAuthorizationUrl(redirectUri = null, codeVerifier = "a".repeat(42) + "*")
+        }
+    }
+
+    @Test
     fun `authenticate should store tokens and return session on success`() = runTest {
         val container = fakeContainer(
             requestHandler = {
@@ -119,6 +208,208 @@ class KoaniClientTest {
             "The provided authorization grant is invalid.",
             exception.apiMessage
         )
+    }
+
+    @Test
+    fun `authenticate callback should validate state and exchange code`() = runTest {
+        var tokenRequestParameters: io.ktor.http.Parameters? = null
+        val container = fakeContainer(
+            requestHandler = { request ->
+                val body = (request.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+                tokenRequestParameters = URLBuilder("http://localhost/?$body").parameters.build()
+                respond(
+                    content = TokenResponses.SUCCESS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val session = subject.auth.authenticate(
+            callbackUri = "myapp://oauth/callback?code=authorization%20code&state=state-123",
+            codeVerifier = "verifier",
+            redirectUri = "myapp://oauth/callback",
+            expectedState = "state-123",
+        )
+
+        assertEquals("access-token-123", session.accessToken)
+        assertEquals("authorization code", tokenRequestParameters?.get("code"))
+        assertEquals("verifier", tokenRequestParameters?.get("code_verifier"))
+        assertEquals("myapp://oauth/callback", tokenRequestParameters?.get("redirect_uri"))
+        assertEquals("authorization_code", tokenRequestParameters?.get("grant_type"))
+    }
+
+    @Test
+    fun `authenticate callback should reject blank callback URI`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        assertFailsWith<IllegalArgumentException> {
+            subject.auth.authenticate(
+                callbackUri = "",
+                codeVerifier = "verifier",
+                redirectUri = "myapp://oauth/callback",
+                expectedState = null,
+            )
+        }
+    }
+
+    @Test
+    fun `authenticate callback should reject blank expected state when not omitted`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        assertFailsWith<IllegalArgumentException> {
+            subject.auth.authenticate(
+                callbackUri = "myapp://oauth/callback?code=authorization%20code",
+                codeVerifier = "verifier",
+                redirectUri = "myapp://oauth/callback",
+                expectedState = "",
+            )
+        }
+    }
+
+    @Test
+    fun `authenticate callback should accept omitted state when none was expected`() = runTest {
+        val subject = createSubject(
+            fakeContainer(requestHandler = {
+                respond(
+                    content = TokenResponses.SUCCESS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            })
+        )
+
+        val session = subject.auth.authenticate(
+            callbackUri = "myapp://oauth/callback?code=authorization-code",
+            codeVerifier = "verifier",
+            redirectUri = "myapp://oauth/callback",
+            expectedState = null,
+        )
+
+        assertEquals("access-token-123", session.accessToken)
+    }
+
+    @Test
+    fun `authenticate callback should reject state mismatch before token exchange`() = runTest {
+        var requestCount = 0
+        val subject = createSubject(
+            fakeContainer(requestHandler = {
+                requestCount++
+                respond(
+                    content = TokenResponses.SUCCESS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            })
+        )
+
+        assertFailsWith<IllegalArgumentException> {
+            subject.auth.authenticate(
+                callbackUri = "myapp://oauth/callback?code=authorization-code&state=returned",
+                codeVerifier = "verifier",
+                redirectUri = "myapp://oauth/callback",
+                expectedState = "expected",
+            )
+        }
+
+        assertEquals(0, requestCount)
+    }
+
+    @Test
+    fun `authenticate callback should reject callback with both error and authorization code`() = runTest {
+        var requestCount = 0
+        val subject = createSubject(
+            fakeContainer(requestHandler = {
+                requestCount++
+                respond(
+                    content = TokenResponses.SUCCESS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            })
+        )
+
+        assertFailsWith<IllegalArgumentException> {
+            subject.auth.authenticate(
+                callbackUri = "myapp://oauth/callback?code=authorization-code&error=access_denied",
+                codeVerifier = "verifier",
+                redirectUri = "myapp://oauth/callback",
+                expectedState = null,
+            )
+        }
+
+        assertEquals(0, requestCount)
+    }
+
+    @Test
+    fun `authenticate callback should surface OAuth provider error`() = runTest {
+        var requestCount = 0
+        val subject = createSubject(
+            fakeContainer(requestHandler = {
+                requestCount++
+                respond(
+                    content = TokenResponses.SUCCESS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            })
+        )
+
+        val exception = assertFailsWith<OAuthAuthorizationException> {
+            subject.auth.authenticate(
+                callbackUri = "myapp://oauth/callback?error=access_denied&error_description=User%20cancelled&state=state-123",
+                codeVerifier = "verifier",
+                redirectUri = "myapp://oauth/callback",
+                expectedState = "state-123",
+            )
+        }
+
+        assertEquals("access_denied", exception.error)
+        assertEquals("User cancelled", exception.errorDescription)
+        assertEquals(0, requestCount)
+    }
+
+    @Test
+    fun `authenticate callback should reject missing authorization code`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        assertFailsWith<IllegalArgumentException> {
+            subject.auth.authenticate(
+                callbackUri = "myapp://oauth/callback?state=state-123",
+                codeVerifier = "verifier",
+                redirectUri = "myapp://oauth/callback",
+                expectedState = "state-123",
+            )
+        }
+    }
+
+    @Test
+    fun `authenticate callback should reject multiple authorization codes`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        assertFailsWith<IllegalArgumentException> {
+            subject.auth.authenticate(
+                callbackUri = "myapp://oauth/callback?code=authorization-code-1&code=authorization-code-2",
+                codeVerifier = "verifier",
+                redirectUri = "myapp://oauth/callback",
+                expectedState = null,
+            )
+        }
+    }
+
+    @Test
+    fun `authenticate callback should reject blank authorization codes`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        assertFailsWith<IllegalArgumentException> {
+            subject.auth.authenticate(
+                callbackUri = "myapp://oauth/callback?code=",
+                codeVerifier = "verifier",
+                redirectUri = "myapp://oauth/callback",
+                expectedState = null,
+            )
+        }
     }
 
     @Test
