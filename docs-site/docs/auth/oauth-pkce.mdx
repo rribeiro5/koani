@@ -14,70 +14,44 @@ For complete details on the underlying OAuth2 endpoints and parameter specificat
 
 ## Step 1: Generate Authorization URL & PKCE Verifier
 
-To start authentication, generate a random code verifier (a URL-safe string between 43 and 128 characters) and construct the authorization URL:
+Generate a random code verifier (a URL-safe string between 43 and 128 characters) and a state value, then build the authorization URL:
 
 ```kotlin
-import io.ktor.http.URLBuilder
-import io.ktor.http.encodeURLQueryComponent
+val codeVerifier = "YOUR_SECURE_RANDOM_CODE_VERIFIER"
+val state = "YOUR_RANDOM_STATE"
 
-fun buildAuthorizationUrl(
-    clientId: String,
-    redirectUri: String,
-    codeVerifier: String,
-    state: String? = null
-): String {
-    val builder = URLBuilder("https://myanimelist.net/v1/oauth2/authorize").apply {
-        parameters.append("response_type", "code")
-        parameters.append("client_id", clientId)
-        parameters.append("redirect_uri", redirectUri)
-        parameters.append("code_challenge", codeVerifier)
-        parameters.append("code_challenge_method", "plain")
-        if (state != null) {
-            parameters.append("state", state)
-        }
-    }
-    return builder.buildString()
-}
+val authUrl = client.auth.buildAuthorizationUrl(
+    redirectUri = "myapp://oauth/callback", // Registered redirect URI in MyAnimeList App Console
+    codeVerifier = codeVerifier,
+    state = state
+)
 ```
+
+The `state` parameter is optional, but recommended for CSRF protection.
 
 ## Step 2: Direct the User to the Authorization URL
 
-Open the authorization URL in a Custom Tab (Android), `ASWebAuthenticationSession` (iOS), or default web browser (Desktop/JVM):
-
-```kotlin
-val codeVerifier = "YOUR_SECURE_RANDOM_CODE_VERIFIER" // e.g. 64-character URL-safe string
-val authUrl = buildAuthorizationUrl(
-    clientId = "YOUR_CLIENT_ID",
-    redirectUri = "myapp://oauth/callback", // Registered redirect URI in MyAnimeList App Console
-    codeVerifier = codeVerifier
-)
-
-// Open authUrl in browser / Custom Tab
-```
+Open the authorization URL using your platform's browser or authentication session.
 
 ## Step 3: Capture the Authorization Code
 
-When the user grants access, MyAnimeList redirects back to your `redirect_uri` with a `code` parameter:
+When the user grants access, MyAnimeList redirects back to your `redirect_uri` with a `code` and the `state`:
 
 `myapp://oauth/callback?code=AUTHORIZATION_CODE_HERE&state=STATE_HERE`
 
-Extract the `code` query parameter from the callback URI.
-
-## Step 4: Exchange Authorization Code for Tokens
-
-Pass the authorization code and original `codeVerifier` to `client.auth.authenticate`:
+Pass the complete callback URI, verifier, redirect URI, and original state to the callback `authenticate` overload:
 
 ```kotlin
 val session = client.auth.authenticate(
-    authorizationCode = authorizationCode,
+    callbackUri = callbackUri,
     codeVerifier = codeVerifier,
-    redirectUri = "myapp://oauth/callback" // Must match the redirect URI used in Step 1
+    redirectUri = "myapp://oauth/callback", // Must match the redirect URI used in Step 1
+    expectedState = state
 )
-
-println("Access Token: ${session.accessToken}")
-println("Refresh Token: ${session.refreshToken}")
-println("Expires In: ${session.expiresIn} seconds")
 ```
+
+Koani validates the state, extracts the authorization code, and exchanges it for tokens. If you have already extracted the authorization code yourself, you can continue using the existing `authenticate(authorizationCode, codeVerifier, redirectUri)` overload.
+If you omitted `state` when building the URL, pass `expectedState = null`.
 
 `client.auth.authenticate` automatically saves the access and refresh tokens into the client's configured `TokenManager`.
 
