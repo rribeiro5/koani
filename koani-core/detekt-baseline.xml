@@ -1,9 +1,11 @@
-<?xml version="1.0" ?>
+<?xml version='1.0' encoding='UTF-8'?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:AnimeMapper.kt:private fun String.toSource: Source?</ID>
+    <ID>LargeClass:KoaniClientTest.kt:KoaniClientTest</ID>
     <ID>LongMethod:HttpClientBuilder.kt:internal fun buildHttpClient: HttpClient</ID>
+    <ID>MaxLineLength:KoaniClientTest.kt:KoaniClientTest$callbackUri = "myapp://oauth/callback?error=access_denied&amp;error_description=User%20cancelled&amp;state=state-123"</ID>
     <ID>ThrowsCount:RequestErrorHandler.kt:internal suspend fun handleRequestException</ID>
     <ID>TooManyFunctions:AnimeMapper.kt:io.github.rribeiro5.koani.anime.mapper.AnimeMapper.kt</ID>
   </CurrentIssues>
