@@ -16,6 +16,7 @@ import io.github.rribeiro5.koani.auth.mapper.toSession
 import io.github.rribeiro5.koani.core.PaginatedList
 import io.github.rribeiro5.koani.core.mapper.toPaginatedList
 import io.github.rribeiro5.koani.di.KoaniContainer
+import io.github.rribeiro5.koani.error.KoaniException
 import io.github.rribeiro5.koani.error.OAuthAuthorizationException
 import io.github.rribeiro5.koani.forum.ForumCategory
 import io.github.rribeiro5.koani.forum.ForumTopic
@@ -46,6 +47,7 @@ import io.ktor.http.URLBuilder
  * @param clientId The MyAnimeList Client ID.
  * @param configure Configuration to apply to the [KoaniClient.Builder].
  * @return A new [KoaniClient] instance.
+ * @throws IllegalArgumentException if [clientId] is blank.
  */
 public fun KoaniClient(
     clientId: String,
@@ -127,6 +129,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param codeVerifier The PKCE verifier to use for this authorization request.
          * @param state Optional CSRF-protection state to validate when handling the callback.
          * @return The MyAnimeList authorization URL.
+         * @throws IllegalArgumentException if [redirectUri], [codeVerifier], or [state] is invalid.
          */
         public fun buildAuthorizationUrl(
             redirectUri: String?,
@@ -165,6 +168,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param codeVerifier The PKCE code verifier.
          * @param redirectUri The redirect URI used during the authorization request.
          * @return The [Session] containing the new tokens.
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/authorization#step-6-exchange-authorization-code-for-refresh-and-access-tokens">Token Exchange Endpoint</a>
          */
         public suspend fun authenticate(
@@ -198,6 +202,9 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param redirectUri The original redirect URI, or `null` if none was sent.
          * @param expectedState The state sent in the authorization request, or `null` if omitted.
          * @return The [Session] containing the new tokens.
+         * @throws IllegalArgumentException if [callbackUri] or [expectedState] is invalid, or if the callback parameters are invalid.
+         * @throws OAuthAuthorizationException if the callback contains an OAuth authorization error.
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/authorization#step-6-exchange-authorization-code-for-refresh-and-access-tokens">Token Exchange Endpoint</a>
          */
         public suspend fun authenticate(
@@ -261,6 +268,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param refreshToken The refresh token to use. If null, the one from [tokenManager] is used.
          * @return The [Session] containing the new tokens.
          * @throws IllegalStateException if no refresh token is available.
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/authorization#refreshing-an-access-token">Token Refresh Endpoint</a>
          */
         public suspend fun refreshTokens(refreshToken: String? = tokenManager.refreshToken()): Session {
@@ -311,6 +319,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param offset The number of results to skip.
          * @param fields The list of optional fields to include in the response.
          * @return A [PaginatedList] of [AnimeModel].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/anime_get">Get anime list</a>
          */
         public suspend fun getAnimeList(
@@ -334,6 +343,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param animeId The unique identifier of the anime.
          * @param fields The list of optional fields to include in the response.
          * @return The [AnimeModel] details.
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/anime_anime_id_get">Get anime details</a>
          */
         public suspend fun getAnimeDetails(
@@ -355,6 +365,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param offset The number of results to skip.
          * @param fields The list of optional fields to include in the response.
          * @return A [PaginatedList] of [RankedAnimeModel].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/anime_ranking_get">Get anime ranking</a>
          */
         public suspend fun getAnimeRanking(
@@ -382,6 +393,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param offset The number of results to skip.
          * @param fields The list of optional fields to include in the response.
          * @return A [PaginatedList] of [AnimeModel].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/anime_season_year_season_get">Get seasonal anime</a>
          */
         public suspend fun getSeasonalAnimes(
@@ -410,6 +422,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param offset The number of results to skip.
          * @param fields The list of optional fields to include in the response.
          * @return A [PaginatedList] of [AnimeModel].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/anime_suggestions_get">Get suggested anime</a>
          */
         public suspend fun getSuggestedAnimes(
@@ -434,6 +447,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param limit The maximum number of results to return.
          * @param offset The number of results to skip.
          * @return A [PaginatedList] of [UserAnimeListItem].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/users_user_name_animelist_get">Get user anime list</a>
          */
         public suspend fun getUserAnimeList(
@@ -467,6 +481,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param tags The tags added by the user.
          * @param comments The comments added by the user.
          * @return The updated [UserAnimeListStatus].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/anime_anime_id_my_list_status_put">Update my anime list status</a>
          */
         public suspend fun updateUserAnimeListStatus(
@@ -500,6 +515,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * Removes an anime from the user's anime list.
          *
          * @param animeId The unique identifier of the anime.
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/anime_anime_id_my_list_status_delete">Delete my anime list item</a>
          */
         public suspend fun deleteUserAnimeListItem(
@@ -524,6 +540,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param offset The number of results to skip.
          * @param fields The list of optional fields to include in the response.
          * @return A [PaginatedList] of [MangaModel].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/manga_get">Get manga list</a>
          */
         public suspend fun getMangaList(
@@ -547,6 +564,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param mangaId The unique identifier of the manga.
          * @param fields The list of optional fields to include in the response.
          * @return The [MangaModel] details.
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/manga_manga_id_get">Get manga details</a>
          */
         public suspend fun getMangaDetails(
@@ -568,6 +586,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param offset The number of results to skip.
          * @param fields The list of optional fields to include in the response.
          * @return A [PaginatedList] of [RankedMangaModel].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/manga_ranking_get">Get manga ranking</a>
          */
         public suspend fun getMangaRanking(
@@ -594,6 +613,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param limit The maximum number of results to return.
          * @param offset The number of results to skip.
          * @return A [PaginatedList] of [UserMangaListItem].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/users_user_name_mangalist_get">Get user manga list</a>
          */
         public suspend fun getUserMangaList(
@@ -628,6 +648,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param tags The tags added by the user.
          * @param comments The comments added by the user.
          * @return The updated [UserMangaListStatus].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/manga_manga_id_my_list_status_put">Update my manga list status</a>
          */
         public suspend fun updateUserMangaListStatus(
@@ -663,6 +684,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * Removes a manga from the user's manga list.
          *
          * @param mangaId The unique identifier of the manga.
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/manga_manga_id_my_list_status_delete">Delete my manga list item</a>
          */
         public suspend fun deleteUserMangaListItem(mangaId: Int) {
@@ -681,6 +703,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * Retrieves the list of forum boards.
          *
          * @return A list of [ForumCategory].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/forum_boards_get">Get forum boards</a>
          */
         public suspend fun getForumBoards(): List<ForumCategory> {
@@ -699,6 +722,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param limit The maximum number of results to return.
          * @param offset The number of results to skip.
          * @return A [PaginatedList] of [ForumTopic].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/forum_topics_get">Get forum topics</a>
          */
         public suspend fun getForumTopics(
@@ -729,6 +753,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param limit The maximum number of posts to return.
          * @param offset The number of posts to skip.
          * @return The [ForumTopicDetail].
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/forum_topic_id_get">Get forum topic detail</a>
          */
         public suspend fun getForumTopicDetail(
@@ -759,6 +784,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @param userName The username. Defaults to "@me" for the authenticated user.
          * @param fields The list of optional fields to include in the response.
          * @return The [UserModel] details.
+         * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/users_user_id_get">Get user information</a>
          */
         public suspend fun getUserDetails(
@@ -828,6 +854,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * Builds and returns a new [KoaniClient] instance.
          *
          * @return A new [KoaniClient] instance.
+         * @throws IllegalArgumentException if [clientId] is blank.
          */
         public fun build(): KoaniClient {
             val container = KoaniContainer(
