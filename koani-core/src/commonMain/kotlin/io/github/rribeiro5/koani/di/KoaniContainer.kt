@@ -18,6 +18,7 @@ import io.github.rribeiro5.koani.auth.MemoryTokenManager
 import io.github.rribeiro5.koani.auth.TokenManager
 import io.github.rribeiro5.koani.auth.service.AuthService
 import io.github.rribeiro5.koani.auth.service.KtorAuthService
+import io.github.rribeiro5.koani.config.NsfwConfig
 import io.github.rribeiro5.koani.http.buildHttpClient
 import io.github.rribeiro5.koani.http.getEngine
 import io.ktor.client.HttpClient
@@ -27,11 +28,13 @@ internal class KoaniContainer(
     val clientId: String,
     val clientSecret: String? = null,
     val tokenManager: TokenManager = MemoryTokenManager(),
+    initialNsfwEnabled: Boolean? = null,
     timeoutMillis: Long? = null,
     logLevel: LogLevel = LogLevel.NONE,
     engine: HttpClientEngine = getEngine(),
     logWriter: LogWriter = platformLogWriter(),
 ) {
+    val nsfwConfig = NsfwConfig(initialNsfwEnabled)
 
     companion object {
         private const val LOGGER_TAG = "KoaniClient"
@@ -77,9 +80,15 @@ internal class KoaniContainer(
         logLevel = logLevel,
     )
 
-    val animeService: AnimeService = KtorAnimeService(httpClient)
+    val animeService: AnimeService = KtorAnimeService(
+        httpClient = httpClient,
+        nsfwConfig = nsfwConfig,
+    )
 
-    val mangaService: MangaService = KtorMangaService(httpClient)
+    val mangaService: MangaService = KtorMangaService(
+        httpClient = httpClient,
+        nsfwConfig = nsfwConfig,
+    )
 
     val forumService: ForumService = KtorForumService(httpClient)
 

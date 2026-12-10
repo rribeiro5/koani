@@ -30,8 +30,8 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
-import io.ktor.http.headersOf
 import io.ktor.http.content.OutgoingContent
+import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -77,6 +77,17 @@ class KoaniClientTest {
         logWriter.assertContains {
             message == "Client ID cannot be empty" && severity == Severity.Error
         }
+    }
+
+    @Test
+    fun `nsfwEnabled should be configurable`() {
+        val subject = createSubject(fakeContainer(initialNsfwEnabled = null))
+
+        assertEquals(null, subject.nsfwEnabled)
+        subject.nsfwEnabled = true
+        assertEquals(true, subject.nsfwEnabled)
+        subject.nsfwEnabled = false
+        assertEquals(false, subject.nsfwEnabled)
     }
 
     // region Auth tests

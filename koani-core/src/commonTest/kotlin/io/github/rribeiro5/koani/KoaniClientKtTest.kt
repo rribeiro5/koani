@@ -21,6 +21,7 @@ class KoaniClientKtTest {
             clientSecret("test-secret")
             timeoutMillis(5000L)
             logLevel(LogLevel.DEBUG)
+            nsfwEnabled(false)
         }
 
         assertNotNull(client)

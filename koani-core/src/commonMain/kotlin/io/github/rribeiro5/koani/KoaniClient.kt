@@ -88,6 +88,19 @@ public class KoaniClient internal constructor(private val container: KoaniContai
      */
     public val user: User by lazy { User(container) }
 
+    /**
+     * Whether anime and manga list requests should include NSFW content.
+     *
+     * A `null` value leaves the API parameter unset. Changes apply to subsequent list requests.
+     *
+     * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#section/Common-parameters">Common parameters</a>
+     */
+    public var nsfwEnabled: Boolean?
+        get() = container.nsfwConfig.nsfwEnabled
+        set(value) {
+            container.nsfwConfig.nsfwEnabled = value
+        }
+
     init {
         require(container.clientId.isNotBlank()) {
             "Client ID cannot be empty".also { container.logger.e(it) }
@@ -809,6 +822,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
         internal var timeoutMillis: Long? = null
         internal var logLevel: LogLevel = LogLevel.NONE
         internal var tokenManager: TokenManager = MemoryTokenManager()
+        internal var nsfwEnabled: Boolean? = null
 
         /**
          * Sets the MyAnimeList Client Secret.
@@ -851,6 +865,18 @@ public class KoaniClient internal constructor(private val container: KoaniContai
         }
 
         /**
+         * Sets whether anime and manga list requests should include NSFW content.
+         *
+         * The built client can be changed later through [KoaniClient.nsfwEnabled].
+         *
+         * @param enabled Whether to include NSFW content.
+         * @return This builder instance.
+         */
+        public fun nsfwEnabled(enabled: Boolean): Builder = apply {
+            this.nsfwEnabled = enabled
+        }
+
+        /**
          * Builds and returns a new [KoaniClient] instance.
          *
          * @return A new [KoaniClient] instance.
@@ -861,6 +887,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
                 clientId = clientId,
                 clientSecret = clientSecret,
                 tokenManager = tokenManager,
+                initialNsfwEnabled = nsfwEnabled,
                 timeoutMillis = timeoutMillis,
                 logLevel = logLevel,
             )

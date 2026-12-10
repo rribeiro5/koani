@@ -1,5 +1,6 @@
 package io.github.rribeiro5.koani.manga.service
 
+import io.github.rribeiro5.koani.config.NsfwConfig
 import io.github.rribeiro5.koani.di.KtorRequestMock
 import io.github.rribeiro5.koani.http.fakeHttpClient
 import io.github.rribeiro5.koani.manga.dto.MangaResponses
@@ -13,8 +14,12 @@ import kotlin.test.assertEquals
 
 class KtorMangaServiceTest {
 
-    private fun createSubject(requestHandler: KtorRequestMock) = KtorMangaService(
-        httpClient = fakeHttpClient(requestHandler = requestHandler)
+    private fun createSubject(
+        nsfwEnabled: Boolean? = null,
+        requestHandler: KtorRequestMock,
+    ) = KtorMangaService(
+        httpClient = fakeHttpClient(requestHandler = requestHandler),
+        nsfwConfig = NsfwConfig(nsfwEnabled),
     )
 
     @Test
@@ -33,6 +38,23 @@ class KtorMangaServiceTest {
         assertEquals(1, result.data[0].id)
         assertEquals("One Piece", result.data[0].title)
         assertEquals("https://api.myanimelist.net/v2/manga?offset=1", result.paging?.next)
+    }
+
+    @Test
+    fun `getMangaList should include nsfw parameter when passed`() = runTest {
+        var nsfwParameter: String? = null
+        val subject = createSubject(nsfwEnabled = true) { request ->
+            nsfwParameter = request.url.parameters["nsfw"]
+            respond(
+                content = MangaResponses.MANGA_LIST,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        subject.getMangaList(query = "one piece")
+
+        assertEquals("true", nsfwParameter)
     }
 
     @Test
@@ -70,6 +92,23 @@ class KtorMangaServiceTest {
     }
 
     @Test
+    fun `getMangaRanking should include nsfw parameter when passed`() = runTest {
+        var nsfwParameter: String? = null
+        val subject = createSubject(nsfwEnabled = false) { request ->
+            nsfwParameter = request.url.parameters["nsfw"]
+            respond(
+                content = MangaResponses.MANGA_RANKING,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        subject.getMangaRanking(rankingType = "all")
+
+        assertEquals("false", nsfwParameter)
+    }
+
+    @Test
     fun `getUserMangaList should return user manga list`() = runTest {
         val subject = createSubject {
             respond(
@@ -84,6 +123,23 @@ class KtorMangaServiceTest {
         assertEquals(1, result.data.size)
         assertEquals(1, result.data[0].node.id)
         assertEquals("reading", result.data[0].listStatus!!.status)
+    }
+
+    @Test
+    fun `getUserMangaList should include nsfw parameter when passed`() = runTest {
+        var nsfwParameter: String? = null
+        val subject = createSubject(nsfwEnabled = true) { request ->
+            nsfwParameter = request.url.parameters["nsfw"]
+            respond(
+                content = MangaResponses.USER_MANGA_LIST,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        subject.getUserMangaList(userName = "@me")
+
+        assertEquals("true", nsfwParameter)
     }
 
     @Test
