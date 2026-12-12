@@ -1,0 +1,58 @@
+---
+sidebar_position: 4
+title: NSFW Content
+description: Configure and handle NSFW content filtering in anime and manga queries.
+---
+
+# NSFW Content Handling
+
+By default, MyAnimeList excludes NSFW content from query results. Koani allows you to configure NSFW filtering globally at build time, toggle it dynamically at runtime, or inspect NSFW ratings on returned items.
+
+## Global Configuration at Build Time
+
+Configure NSFW content inclusion when initializing `KoaniClient` with the builder DSL:
+
+```kotlin
+import io.github.rribeiro5.koani.KoaniClient
+
+val client = KoaniClient(clientId = "YOUR_CLIENT_ID") {
+    nsfwEnabled(true) // Include NSFW content in anime and manga requests
+}
+```
+
+## Dynamic Runtime Toggling
+
+Toggle `nsfwEnabled` dynamically at runtime without needing to recreate the `KoaniClient` instance or re-authenticate:
+
+```kotlin
+// Enable NSFW content inclusion
+client.nsfwEnabled = true
+
+// Disable NSFW content inclusion
+client.nsfwEnabled = false
+
+// Reset to default (omitted from API requests)
+client.nsfwEnabled = null
+```
+
+## Inspecting NSFW Classification Ratings
+
+To inspect the NSFW classification of returned items, include `AnimeField.NSFW` or `MangaField.NSFW` in your requested fields:
+
+```kotlin
+import io.github.rribeiro5.koani.anime.AnimeField
+import io.github.rribeiro5.koani.core.Nsfw
+
+val result = client.anime.getAnimeList(
+    query = "High School DxD",
+    fields = listOf(AnimeField.NSFW)
+)
+
+val anime = result.data.first()
+when (anime.nsfw) {
+    Nsfw.White -> println("Safe for work")
+    Nsfw.Gray -> println("May contain suggestive content")
+    Nsfw.Black -> println("Explicit / Hentai content")
+    null -> println("Rating unclassified")
+}
+```
