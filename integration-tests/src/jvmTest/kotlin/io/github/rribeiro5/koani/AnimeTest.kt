@@ -88,18 +88,18 @@ class AnimeTest : BaseIntegrationTest() {
     }
 
     @Test
-    fun `get seasonal animes for Winter 2021 without sort option`() = runIntegrationTest { client ->
+    fun `get seasonal anime for Winter 2021 without sort option`() = runIntegrationTest { client ->
         val response = performRequest {
-            client.anime.getSeasonalAnimes(2021, Season.Winter)
+            client.anime.getSeasonalAnime(2021, Season.Winter)
         }
         assertNotNull(response)
         assertTrue(response.data.isNotEmpty())
     }
 
     @Test
-    fun `get seasonal animes for Winter 2021 with one sort option`() = runIntegrationTest { client ->
+    fun `get seasonal anime for Winter 2021 with one sort option`() = runIntegrationTest { client ->
         val response = performRequest {
-            client.anime.getSeasonalAnimes(2021, Season.Winter, sort = SeasonalAnimeSort.AnimeScore)
+            client.anime.getSeasonalAnime(2021, Season.Winter, sort = SeasonalAnimeSort.AnimeScore)
         }
         assertNotNull(response)
         assertTrue(response.data.isNotEmpty())

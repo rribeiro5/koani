@@ -52,7 +52,7 @@ internal class KtorAnimeService(
         fields?.let { parameter("fields", it.joinToString(",")) }
     }.body<PaginatedListResponse<AnimeRankingEdgeResponse>>()
 
-    override suspend fun getSeasonalAnimes(
+    override suspend fun getSeasonalAnime(
         year: Int,
         season: String,
         sort: String?,
@@ -66,7 +66,7 @@ internal class KtorAnimeService(
         fields?.let { parameter("fields", it.joinToString(",")) }
     }.body<PaginatedListResponse<AnimeListEdgeResponse>>().flatMap { it.node }
 
-    override suspend fun getSuggestedAnimes(
+    override suspend fun getSuggestedAnime(
         limit: Int?,
         offset: Int?,
         fields: List<String>?,

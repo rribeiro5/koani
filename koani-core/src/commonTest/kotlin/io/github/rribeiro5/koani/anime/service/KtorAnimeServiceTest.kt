@@ -70,7 +70,7 @@ class KtorAnimeServiceTest {
     }
 
     @Test
-    fun `getSeasonalAnimes should return seasonal anime list`() = runTest {
+    fun `getSeasonalAnime should return seasonal anime list`() = runTest {
         val subject = createSubject {
             respond(
                 content = AnimeResponses.SEASONAL_ANIME,
@@ -79,7 +79,7 @@ class KtorAnimeServiceTest {
             )
         }
 
-        val result = subject.getSeasonalAnimes(year = 2024, season = "spring")
+        val result = subject.getSeasonalAnime(year = 2024, season = "spring")
 
         assertEquals(1, result.data.size)
         assertEquals(1, result.data[0].id)
@@ -87,7 +87,7 @@ class KtorAnimeServiceTest {
     }
 
     @Test
-    fun `getSuggestedAnimes should return suggested anime list`() = runTest {
+    fun `getSuggestedAnime should return suggested anime list`() = runTest {
         val subject = createSubject {
             respond(
                 content = AnimeResponses.SUGGESTED_ANIME,
@@ -96,7 +96,7 @@ class KtorAnimeServiceTest {
             )
         }
 
-        val result = subject.getSuggestedAnimes()
+        val result = subject.getSuggestedAnime()
 
         assertEquals(1, result.data.size)
         assertEquals(1, result.data[0].id)
