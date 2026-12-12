@@ -22,6 +22,7 @@ internal fun fakeContainer(
     logLevel: LogLevel = LogLevel.NONE,
     requestHandler: KtorRequestMock = { respondOk() },
     logWriter: LogWriter = fakeLogWriter(),
+    initialNsfwEnabled: Boolean? = null,
 ): KoaniContainer = KoaniContainer(
     clientId = clientId,
     clientSecret = clientSecret,
@@ -30,4 +31,5 @@ internal fun fakeContainer(
     logLevel = logLevel,
     engine = MockEngine(requestHandler),
     logWriter = logWriter,
+    initialNsfwEnabled = initialNsfwEnabled,
 )

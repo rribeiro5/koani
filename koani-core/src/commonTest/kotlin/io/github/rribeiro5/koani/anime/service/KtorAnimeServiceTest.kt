@@ -1,6 +1,7 @@
 package io.github.rribeiro5.koani.anime.service
 
 import io.github.rribeiro5.koani.anime.dto.AnimeResponses
+import io.github.rribeiro5.koani.config.NsfwConfig
 import io.github.rribeiro5.koani.di.KtorRequestMock
 import io.github.rribeiro5.koani.http.fakeHttpClient
 import io.ktor.client.engine.mock.respond
@@ -13,8 +14,12 @@ import kotlin.test.assertEquals
 
 class KtorAnimeServiceTest {
 
-    private fun createSubject(requestHandler: KtorRequestMock) = KtorAnimeService(
-        httpClient = fakeHttpClient(requestHandler = requestHandler)
+    private fun createSubject(
+        nsfwEnabled: Boolean? = null,
+        requestHandler: KtorRequestMock,
+    ) = KtorAnimeService(
+        httpClient = fakeHttpClient(requestHandler = requestHandler),
+        nsfwConfig = NsfwConfig(nsfwEnabled),
     )
 
     @Test
@@ -33,6 +38,23 @@ class KtorAnimeServiceTest {
         assertEquals(1, result.data[0].id)
         assertEquals("Cowboy Bebop", result.data[0].title)
         assertEquals("https://api.myanimelist.net/v2/anime?offset=1", result.paging?.next)
+    }
+
+    @Test
+    fun `getAnimeList should include nsfw parameter when passed`() = runTest {
+        var nsfwParameter: String? = null
+        val subject = createSubject(nsfwEnabled = true) { request ->
+            nsfwParameter = request.url.parameters["nsfw"]
+            respond(
+                content = AnimeResponses.ANIME_LIST,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        subject.getAnimeList(query = "cowboy")
+
+        assertEquals("true", nsfwParameter)
     }
 
     @Test
@@ -70,6 +92,23 @@ class KtorAnimeServiceTest {
     }
 
     @Test
+    fun `getAnimeRanking should include nsfw parameter when passed`() = runTest {
+        var nsfwParameter: String? = null
+        val subject = createSubject(nsfwEnabled = false) { request ->
+            nsfwParameter = request.url.parameters["nsfw"]
+            respond(
+                content = AnimeResponses.ANIME_RANKING,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        subject.getAnimeRanking(rankingType = "all")
+
+        assertEquals("false", nsfwParameter)
+    }
+
+    @Test
     fun `getSeasonalAnimes should return seasonal anime list`() = runTest {
         val subject = createSubject {
             respond(
@@ -84,6 +123,23 @@ class KtorAnimeServiceTest {
         assertEquals(1, result.data.size)
         assertEquals(1, result.data[0].id)
         assertEquals("Cowboy Bebop", result.data[0].title)
+    }
+
+    @Test
+    fun `getSeasonalAnimes should include nsfw parameter when passed`() = runTest {
+        var nsfwParameter: String? = null
+        val subject = createSubject(nsfwEnabled = true) { request ->
+            nsfwParameter = request.url.parameters["nsfw"]
+            respond(
+                content = AnimeResponses.SEASONAL_ANIME,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        subject.getSeasonalAnimes(year = 2024, season = "spring")
+
+        assertEquals("true", nsfwParameter)
     }
 
     @Test
@@ -104,6 +160,23 @@ class KtorAnimeServiceTest {
     }
 
     @Test
+    fun `getSuggestedAnimes should include nsfw parameter when passed`() = runTest {
+        var nsfwParameter: String? = null
+        val subject = createSubject(nsfwEnabled = false) { request ->
+            nsfwParameter = request.url.parameters["nsfw"]
+            respond(
+                content = AnimeResponses.SUGGESTED_ANIME,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        subject.getSuggestedAnimes()
+
+        assertEquals("false", nsfwParameter)
+    }
+
+    @Test
     fun `getUserAnimeList should return user anime list`() = runTest {
         val subject = createSubject {
             respond(
@@ -118,6 +191,23 @@ class KtorAnimeServiceTest {
         assertEquals(1, result.data.size)
         assertEquals(1, result.data[0].node.id)
         assertEquals("watching", result.data[0].listStatus!!.status)
+    }
+
+    @Test
+    fun `getUserAnimeList should include nsfw parameter when passed`() = runTest {
+        var nsfwParameter: String? = null
+        val subject = createSubject(nsfwEnabled = true) { request ->
+            nsfwParameter = request.url.parameters["nsfw"]
+            respond(
+                content = AnimeResponses.USER_ANIME_LIST,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        subject.getUserAnimeList(userName = "@me")
+
+        assertEquals("true", nsfwParameter)
     }
 
     @Test

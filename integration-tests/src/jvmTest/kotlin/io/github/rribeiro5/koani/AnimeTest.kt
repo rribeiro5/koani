@@ -6,6 +6,7 @@ import io.github.rribeiro5.koani.anime.Season
 import io.github.rribeiro5.koani.anime.SeasonalAnimeSort
 import io.github.rribeiro5.koani.anime.UserAnimeListSortOption
 import io.github.rribeiro5.koani.anime.UserAnimeListStatusType
+import io.github.rribeiro5.koani.core.Nsfw
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -35,6 +36,20 @@ class AnimeTest : BaseIntegrationTest() {
         val firstAnime = response.data.first()
         assertNotNull(firstAnime.synopsis)
         assertNotNull(firstAnime.genres)
+    }
+
+    @Test
+    fun `get anime list with nsfwEnabled`() = runIntegrationTest { client ->
+        client.nsfwEnabled = true
+        val response = performRequest {
+            client.anime.getAnimeList(
+                query = "High School DxD",
+                fields = listOf(AnimeField.NSFW)
+            )
+        }
+        assertNotNull(response)
+        assertTrue(response.data.isNotEmpty())
+        assertTrue(response.data.any { it.nsfw in listOf(Nsfw.Gray, Nsfw.Black) })
     }
 
     @Test

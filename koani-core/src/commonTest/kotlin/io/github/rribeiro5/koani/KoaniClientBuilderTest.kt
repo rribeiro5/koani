@@ -22,8 +22,18 @@ class KoaniClientBuilderTest {
         assertEquals(clientId, subject.clientId)
         assertEquals(null, subject.clientSecret)
         assertEquals(null, subject.timeoutMillis)
+        assertEquals(null, subject.nsfwEnabled)
         assertEquals(LogLevel.NONE, subject.logLevel)
         assertIs<MemoryTokenManager>(subject.tokenManager)
+    }
+
+    @Test
+    fun `nsfwEnabled should update builder property`() {
+        val subject = createSubject()
+
+        subject.nsfwEnabled(true)
+
+        assertEquals(true, subject.nsfwEnabled)
     }
 
     @Test
@@ -78,6 +88,19 @@ class KoaniClientBuilderTest {
         val client = subject.build()
 
         assertNotNull(client)
+    }
+
+    @Test
+    fun `build should initialize mutable nsfwEnabled property`() {
+        val subject = createSubject().nsfwEnabled(true)
+
+        val client = subject.build()
+
+        assertEquals(true, client.nsfwEnabled)
+        client.nsfwEnabled = false
+        assertEquals(false, client.nsfwEnabled)
+        client.nsfwEnabled = null
+        assertEquals(null, client.nsfwEnabled)
     }
 
     @Test
