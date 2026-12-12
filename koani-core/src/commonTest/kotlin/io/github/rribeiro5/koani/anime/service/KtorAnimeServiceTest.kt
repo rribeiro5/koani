@@ -92,7 +92,6 @@ class KtorAnimeServiceTest {
     }
 
     @Test
-    @Test
     fun `getAnimeRanking should include nsfw parameter when passed`() = runTest {
         var nsfwParameter: String? = null
         val subject = createSubject(nsfwEnabled = false) { request ->
