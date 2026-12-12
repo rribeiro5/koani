@@ -5,6 +5,7 @@ import io.github.rribeiro5.koani.anime.dto.AnimeRankingEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeResponse
 import io.github.rribeiro5.koani.anime.dto.UserAnimeListEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.UserAnimeListStatusResponse
+import io.github.rribeiro5.koani.config.NsfwConfig
 import io.github.rribeiro5.koani.core.dto.PaginatedListResponse
 import io.github.rribeiro5.koani.core.mapper.flatMap
 import io.ktor.client.HttpClient
@@ -19,6 +20,7 @@ import io.ktor.http.Parameters
 
 internal class KtorAnimeService(
     private val httpClient: HttpClient,
+    private val nsfwConfig: NsfwConfig,
 ) : AnimeService {
 
     override suspend fun getAnimeList(
@@ -30,6 +32,7 @@ internal class KtorAnimeService(
         parameter("q", query)
         parameter("limit", limit)
         parameter("offset", offset)
+        nsfwConfig.nsfwEnabled?.let { parameter("nsfw", it) }
         fields?.let { parameter("fields", it.joinToString(",")) }
     }.body<PaginatedListResponse<AnimeListEdgeResponse>>().flatMap { it.node }
 
@@ -49,6 +52,7 @@ internal class KtorAnimeService(
         parameter("ranking_type", rankingType)
         parameter("limit", limit)
         parameter("offset", offset)
+        nsfwConfig.nsfwEnabled?.let { parameter("nsfw", it) }
         fields?.let { parameter("fields", it.joinToString(",")) }
     }.body<PaginatedListResponse<AnimeRankingEdgeResponse>>()
 
@@ -63,6 +67,7 @@ internal class KtorAnimeService(
         parameter("sort", sort)
         parameter("limit", limit)
         parameter("offset", offset)
+        nsfwConfig.nsfwEnabled?.let { parameter("nsfw", it) }
         fields?.let { parameter("fields", it.joinToString(",")) }
     }.body<PaginatedListResponse<AnimeListEdgeResponse>>().flatMap { it.node }
 
@@ -73,6 +78,7 @@ internal class KtorAnimeService(
     ): PaginatedListResponse<AnimeResponse> = httpClient.get("v2/anime/suggestions") {
         parameter("limit", limit)
         parameter("offset", offset)
+        nsfwConfig.nsfwEnabled?.let { parameter("nsfw", it) }
         fields?.let { parameter("fields", it.joinToString(",")) }
     }.body<PaginatedListResponse<AnimeListEdgeResponse>>().flatMap { it.node }
 
@@ -87,6 +93,7 @@ internal class KtorAnimeService(
         parameter("sort", sort)
         parameter("limit", limit)
         parameter("offset", offset)
+        nsfwConfig.nsfwEnabled?.let { parameter("nsfw", it) }
     }.body<PaginatedListResponse<UserAnimeListEdgeResponse>>()
 
     override suspend fun updateUserAnimeListStatus(

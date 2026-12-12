@@ -2,6 +2,7 @@ package io.github.rribeiro5.koani.manga.service
 
 import io.github.rribeiro5.koani.core.dto.PaginatedListResponse
 import io.github.rribeiro5.koani.core.mapper.flatMap
+import io.github.rribeiro5.koani.config.NsfwConfig
 import io.github.rribeiro5.koani.manga.dto.MangaListEdgeResponse
 import io.github.rribeiro5.koani.manga.dto.MangaRankingEdgeResponse
 import io.github.rribeiro5.koani.manga.dto.MangaResponse
@@ -20,6 +21,7 @@ import io.ktor.http.Parameters
 
 internal class KtorMangaService(
     private val httpClient: HttpClient,
+    private val nsfwConfig: NsfwConfig,
 ) : MangaService {
 
     override suspend fun getMangaList(
@@ -31,6 +33,7 @@ internal class KtorMangaService(
         parameter("q", query)
         parameter("limit", limit)
         parameter("offset", offset)
+        nsfwConfig.nsfwEnabled?.let { parameter("nsfw", it) }
         fields?.let { parameter("fields", it.joinToString(",")) }
     }.body<PaginatedListResponse<MangaListEdgeResponse>>().flatMap { it.node }
 
@@ -50,6 +53,7 @@ internal class KtorMangaService(
         parameter("ranking_type", rankingType)
         parameter("limit", limit)
         parameter("offset", offset)
+        nsfwConfig.nsfwEnabled?.let { parameter("nsfw", it) }
         fields?.let { parameter("fields", it.joinToString(",")) }
     }.body<PaginatedListResponse<MangaRankingEdgeResponse>>()
 
@@ -65,6 +69,7 @@ internal class KtorMangaService(
             parameter("sort", sort)
             parameter("limit", limit)
             parameter("offset", offset)
+            nsfwConfig.nsfwEnabled?.let { parameter("nsfw", it) }
         }.body<PaginatedListResponse<UserMangaListEdgeResponse>>()
 
     override suspend fun updateUserMangaListStatus(

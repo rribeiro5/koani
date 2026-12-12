@@ -48,6 +48,7 @@ val client = KoaniClient(clientId = "YOUR_MYANIMELIST_CLIENT_ID") {
     tokenManager(persistentTokenManager)        // Optional: Custom or persistent token manager
     timeoutMillis(30_000L)                      // Optional: 30 second timeout
     logLevel(LogLevel.DEBUG)                    // Optional: Debug logging
+    nsfwEnabled(true)                           // Optional: Include NSFW content in anime/manga requests
 }
 ```
 
@@ -60,6 +61,7 @@ val client = KoaniClient(clientId = "YOUR_MYANIMELIST_CLIENT_ID") {
 | `tokenManager` | `TokenManager` | `MemoryTokenManager()` | Strategy for storing and retrieving OAuth2 access/refresh tokens. |
 | `timeoutMillis` | `Long?` | `null` | Timeout in milliseconds for request, connect, and socket timeouts. |
 | `logLevel` | `LogLevel` | `LogLevel.NONE` | Severity level for internal client logging and network requests. |
+| `nsfwEnabled` | `Boolean?` | `null` | Controls whether anime and manga list/search/ranking requests should include NSFW content. See [NSFW Content](../core-concepts/nsfw-content) for details. |
 
 ## Managing Client Instances
 
