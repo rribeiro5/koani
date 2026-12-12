@@ -1,5 +1,6 @@
 package io.github.rribeiro5.koani
 
+import io.github.rribeiro5.koani.core.Nsfw
 import io.github.rribeiro5.koani.manga.MangaField
 import io.github.rribeiro5.koani.manga.MangaRankingType
 import io.github.rribeiro5.koani.manga.UserMangaListSortOption
@@ -33,6 +34,20 @@ class MangaTest : BaseIntegrationTest() {
         val firstManga = response.data.first()
         assertNotNull(firstManga.synopsis)
         assertNotNull(firstManga.authors)
+    }
+
+    @Test
+    fun `get manga list with nsfwEnabled`() = runIntegrationTest { client ->
+        client.nsfwEnabled = true
+        val response = performRequest {
+            client.manga.getMangaList(
+                query = "Nozoki Ana",
+                fields = listOf(MangaField.NSFW)
+            )
+        }
+        assertNotNull(response)
+        assertTrue(response.data.isNotEmpty())
+        assertTrue(response.data.any { it.nsfw in listOf(Nsfw.Gray, Nsfw.Black) })
     }
 
     @Test
