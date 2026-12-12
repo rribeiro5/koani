@@ -82,7 +82,7 @@ Fetch anime schedules for a specific year and season:
 import io.github.rribeiro5.koani.anime.Season
 import io.github.rribeiro5.koani.anime.SeasonalAnimeSort
 
-val seasonalList = client.anime.getSeasonalAnimes(
+val seasonalList = client.anime.getSeasonalAnime(
     year = 2024,
     season = Season.SUMMER,
     sort = SeasonalAnimeSort.ANIME_SCORE,
@@ -101,7 +101,7 @@ seasonalList.data.forEach { anime ->
 Fetch personalized anime recommendations for the authenticated user:
 
 ```kotlin
-val suggestions = client.anime.getSuggestedAnimes(limit = 10)
+val suggestions = client.anime.getSuggestedAnime(limit = 10)
 
 suggestions.data.forEach { anime ->
     println("Recommended: ${anime.title}")

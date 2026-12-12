@@ -26,7 +26,7 @@ internal interface AnimeService {
         fields: List<String>? = null,
     ): PaginatedListResponse<AnimeRankingEdgeResponse>
 
-    suspend fun getSeasonalAnimes(
+    suspend fun getSeasonalAnime(
         year: Int,
         season: String,
         sort: String? = null,
@@ -35,7 +35,7 @@ internal interface AnimeService {
         fields: List<String>? = null,
     ): PaginatedListResponse<AnimeResponse>
 
-    suspend fun getSuggestedAnimes(
+    suspend fun getSuggestedAnime(
         limit: Int? = null,
         offset: Int? = null,
         fields: List<String>? = null,

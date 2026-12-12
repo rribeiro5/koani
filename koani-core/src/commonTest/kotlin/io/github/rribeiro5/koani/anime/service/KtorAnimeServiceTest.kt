@@ -109,7 +109,7 @@ class KtorAnimeServiceTest {
     }
 
     @Test
-    fun `getSeasonalAnimes should return seasonal anime list`() = runTest {
+    fun `getSeasonalAnime should return seasonal anime list`() = runTest {
         val subject = createSubject {
             respond(
                 content = AnimeResponses.SEASONAL_ANIME,
@@ -118,7 +118,7 @@ class KtorAnimeServiceTest {
             )
         }
 
-        val result = subject.getSeasonalAnimes(year = 2024, season = "spring")
+        val result = subject.getSeasonalAnime(year = 2024, season = "spring")
 
         assertEquals(1, result.data.size)
         assertEquals(1, result.data[0].id)
@@ -126,7 +126,7 @@ class KtorAnimeServiceTest {
     }
 
     @Test
-    fun `getSeasonalAnimes should include nsfw parameter when passed`() = runTest {
+    fun `getSeasonalAnime should include nsfw parameter when passed`() = runTest {
         var nsfwParameter: String? = null
         val subject = createSubject(nsfwEnabled = true) { request ->
             nsfwParameter = request.url.parameters["nsfw"]
@@ -137,13 +137,13 @@ class KtorAnimeServiceTest {
             )
         }
 
-        subject.getSeasonalAnimes(year = 2024, season = "spring")
+        subject.getSeasonalAnime(year = 2024, season = "spring")
 
         assertEquals("true", nsfwParameter)
     }
 
     @Test
-    fun `getSuggestedAnimes should return suggested anime list`() = runTest {
+    fun `getSuggestedAnime should return suggested anime list`() = runTest {
         val subject = createSubject {
             respond(
                 content = AnimeResponses.SUGGESTED_ANIME,
@@ -152,7 +152,7 @@ class KtorAnimeServiceTest {
             )
         }
 
-        val result = subject.getSuggestedAnimes()
+        val result = subject.getSuggestedAnime()
 
         assertEquals(1, result.data.size)
         assertEquals(1, result.data[0].id)
@@ -160,7 +160,7 @@ class KtorAnimeServiceTest {
     }
 
     @Test
-    fun `getSuggestedAnimes should include nsfw parameter when passed`() = runTest {
+    fun `getSuggestedAnime should include nsfw parameter when passed`() = runTest {
         var nsfwParameter: String? = null
         val subject = createSubject(nsfwEnabled = false) { request ->
             nsfwParameter = request.url.parameters["nsfw"]
@@ -171,7 +171,7 @@ class KtorAnimeServiceTest {
             )
         }
 
-        subject.getSuggestedAnimes()
+        subject.getSuggestedAnime()
 
         assertEquals("false", nsfwParameter)
     }

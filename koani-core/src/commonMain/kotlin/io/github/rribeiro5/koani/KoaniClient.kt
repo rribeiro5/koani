@@ -409,7 +409,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/anime_season_year_season_get">Get seasonal anime</a>
          */
-        public suspend fun getSeasonalAnimes(
+        public suspend fun getSeasonalAnime(
             year: Int,
             season: Season,
             sort: SeasonalAnimeSort? = null,
@@ -418,7 +418,7 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             fields: List<AnimeField>? = null,
         ): PaginatedList<AnimeModel> {
             container.logger.d { "Getting seasonal anime for $year ${season.value}" }
-            return container.animeService.getSeasonalAnimes(
+            return container.animeService.getSeasonalAnime(
                 year = year,
                 season = season.value,
                 sort = sort?.value,
@@ -438,13 +438,13 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          * @throws KoaniException if the API returns an error response.
          * @see <a href="https://myanimelist.net/apiconfig/references/api/v2#operation/anime_suggestions_get">Get suggested anime</a>
          */
-        public suspend fun getSuggestedAnimes(
+        public suspend fun getSuggestedAnime(
             limit: Int? = null,
             offset: Int? = null,
             fields: List<AnimeField>? = null,
         ): PaginatedList<AnimeModel> {
             container.logger.d { "Getting suggested anime" }
-            return container.animeService.getSuggestedAnimes(
+            return container.animeService.getSuggestedAnime(
                 limit = limit,
                 offset = offset,
                 fields = fields?.map { it.fieldName },

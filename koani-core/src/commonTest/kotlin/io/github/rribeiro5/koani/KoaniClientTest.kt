@@ -605,7 +605,7 @@ class KoaniClientTest {
     }
 
     @Test
-    fun `getSeasonalAnimes should return seasonal anime list`() = runTest {
+    fun `getSeasonalAnime should return seasonal anime list`() = runTest {
         val container = fakeContainer(
             requestHandler = {
                 respond(
@@ -617,14 +617,14 @@ class KoaniClientTest {
         )
         val subject = createSubject(container)
 
-        val result = subject.anime.getSeasonalAnimes(2024, Season.Spring)
+        val result = subject.anime.getSeasonalAnime(2024, Season.Spring)
 
         assertEquals(1, result.data.size)
         assertEquals("Cowboy Bebop", result.data[0].title)
     }
 
     @Test
-    fun `getSuggestedAnimes should return suggested anime list`() = runTest {
+    fun `getSuggestedAnime should return suggested anime list`() = runTest {
         val container = fakeContainer(
             requestHandler = {
                 respond(
@@ -636,7 +636,7 @@ class KoaniClientTest {
         )
         val subject = createSubject(container)
 
-        val result = subject.anime.getSuggestedAnimes()
+        val result = subject.anime.getSuggestedAnime()
 
         assertEquals(1, result.data.size)
         assertEquals("Cowboy Bebop", result.data[0].title)
