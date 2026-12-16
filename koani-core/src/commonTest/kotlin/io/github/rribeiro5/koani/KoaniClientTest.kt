@@ -8,6 +8,7 @@ import io.github.rribeiro5.koani.anime.Season
 import io.github.rribeiro5.koani.anime.UserAnimeListStatusType
 import io.github.rribeiro5.koani.anime.dto.AnimeResponses
 import io.github.rribeiro5.koani.auth.MemoryTokenManager
+import io.github.rribeiro5.koani.auth.TokenManager
 import io.github.rribeiro5.koani.auth.dto.TokenResponses
 import io.github.rribeiro5.koani.di.KoaniContainer
 import io.github.rribeiro5.koani.di.assertContains
@@ -43,6 +44,10 @@ class KoaniClientTest {
 
     private fun createSubject(container: KoaniContainer): KoaniClient {
         return KoaniClient(container)
+    }
+
+    private fun authenticatedTokenManager(): TokenManager = MemoryTokenManager().apply {
+        storeTokens("access-token-123", "refresh-token-456")
     }
 
     @Test
@@ -626,6 +631,7 @@ class KoaniClientTest {
     @Test
     fun `getSuggestedAnime should return suggested anime list`() = runTest {
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 respond(
                     content = AnimeResponses.SUGGESTED_ANIME,
@@ -643,8 +649,21 @@ class KoaniClientTest {
     }
 
     @Test
+    fun `getSuggestedAnime should throw early UnauthorizedException when not authenticated`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        val exception = assertFailsWith<UnauthorizedException> {
+            subject.anime.getSuggestedAnime()
+        }
+
+        assertEquals(null, exception.error)
+        assertEquals("User is not authenticated", exception.apiMessage)
+    }
+
+    @Test
     fun `getUserAnimeList should return mapped user anime list`() = runTest {
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 respond(
                     content = AnimeResponses.USER_ANIME_LIST,
@@ -663,8 +682,39 @@ class KoaniClientTest {
     }
 
     @Test
+    fun `getUserAnimeList with default user should throw early UnauthorizedException when not authenticated`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        val exception = assertFailsWith<UnauthorizedException> {
+            subject.anime.getUserAnimeList(userName = "@me")
+        }
+
+        assertEquals(null, exception.error)
+        assertEquals("User is not authenticated", exception.apiMessage)
+    }
+
+    @Test
+    fun `getUserAnimeList with custom username should not throw early UnauthorizedException when not authenticated`() = runTest {
+        val container = fakeContainer(
+            requestHandler = {
+                respond(
+                    content = AnimeResponses.USER_ANIME_LIST,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val result = subject.anime.getUserAnimeList(userName = "someuser")
+
+        assertEquals(1, result.data.size)
+    }
+
+    @Test
     fun `updateUserAnimeListStatus should return mapped updated status`() = runTest {
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 respond(
                     content = AnimeResponses.UPDATE_USER_ANIME_LIST_STATUS,
@@ -686,8 +736,21 @@ class KoaniClientTest {
     }
 
     @Test
+    fun `updateUserAnimeListStatus should throw early UnauthorizedException when not authenticated`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        val exception = assertFailsWith<UnauthorizedException> {
+            subject.anime.updateUserAnimeListStatus(animeId = 1)
+        }
+
+        assertEquals(null, exception.error)
+        assertEquals("User is not authenticated", exception.apiMessage)
+    }
+
+    @Test
     fun `deleteUserAnimeListItem should complete successfully`() = runTest {
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 respond(
                     content = "",
@@ -701,8 +764,21 @@ class KoaniClientTest {
     }
 
     @Test
+    fun `deleteUserAnimeListItem should throw early UnauthorizedException when not authenticated`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        val exception = assertFailsWith<UnauthorizedException> {
+            subject.anime.deleteUserAnimeListItem(animeId = 1)
+        }
+
+        assertEquals(null, exception.error)
+        assertEquals("User is not authenticated", exception.apiMessage)
+    }
+
+    @Test
     fun `deleteUserAnimeListItem should throw NotFoundException on 404 error`() = runTest {
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 respond(
                     content = ErrorResponses.NOT_FOUND,
@@ -829,6 +905,7 @@ class KoaniClientTest {
     @Test
     fun `getUserMangaList should return mapped user manga list`() = runTest {
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 respond(
                     content = MangaResponses.USER_MANGA_LIST,
@@ -847,10 +924,41 @@ class KoaniClientTest {
     }
 
     @Test
+    fun `getUserMangaList with default user should throw early UnauthorizedException when not authenticated`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        val exception = assertFailsWith<UnauthorizedException> {
+            subject.manga.getUserMangaList(userName = "@me")
+        }
+
+        assertEquals(null, exception.error)
+        assertEquals("User is not authenticated", exception.apiMessage)
+    }
+
+    @Test
+    fun `getUserMangaList with custom username should not throw early UnauthorizedException when not authenticated`() = runTest {
+        val container = fakeContainer(
+            requestHandler = {
+                respond(
+                    content = MangaResponses.USER_MANGA_LIST,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val result = subject.manga.getUserMangaList(userName = "someuser")
+
+        assertEquals(1, result.data.size)
+    }
+
+    @Test
     fun `getUserMangaList should pass parameters to service`() = runTest {
         var capturedStatus: String? = null
         var capturedSort: String? = null
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 capturedStatus = it.url.parameters["status"]
                 capturedSort = it.url.parameters["sort"]
@@ -875,6 +983,7 @@ class KoaniClientTest {
     @Test
     fun `updateUserMangaListStatus should return mapped updated status`() = runTest {
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 respond(
                     content = MangaResponses.UPDATE_USER_MANGA_LIST_STATUS,
@@ -896,8 +1005,21 @@ class KoaniClientTest {
     }
 
     @Test
+    fun `updateUserMangaListStatus should throw early UnauthorizedException when not authenticated`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        val exception = assertFailsWith<UnauthorizedException> {
+            subject.manga.updateUserMangaListStatus(mangaId = 1)
+        }
+
+        assertEquals(null, exception.error)
+        assertEquals("User is not authenticated", exception.apiMessage)
+    }
+
+    @Test
     fun `deleteUserMangaListItem should complete successfully`() = runTest {
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 respond(
                     content = "",
@@ -911,8 +1033,21 @@ class KoaniClientTest {
     }
 
     @Test
+    fun `deleteUserMangaListItem should throw early UnauthorizedException when not authenticated`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        val exception = assertFailsWith<UnauthorizedException> {
+            subject.manga.deleteUserMangaListItem(mangaId = 1)
+        }
+
+        assertEquals(null, exception.error)
+        assertEquals("User is not authenticated", exception.apiMessage)
+    }
+
+    @Test
     fun `deleteUserMangaListItem should throw NotFoundException on 404 error`() = runTest {
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 respond(
                     content = ErrorResponses.NOT_FOUND,
@@ -935,6 +1070,7 @@ class KoaniClientTest {
     @Test
     fun `getUserDetails should return mapped user details`() = runTest {
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 respond(
                     content = UserResponses.USER_DETAILS,
@@ -953,10 +1089,41 @@ class KoaniClientTest {
     }
 
     @Test
+    fun `getUserDetails with default user should throw early UnauthorizedException when not authenticated`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        val exception = assertFailsWith<UnauthorizedException> {
+            subject.user.getUserDetails(userName = "@me")
+        }
+
+        assertEquals(null, exception.error)
+        assertEquals("User is not authenticated", exception.apiMessage)
+    }
+
+    @Test
+    fun `getUserDetails with custom username should not throw early UnauthorizedException when not authenticated`() = runTest {
+        val container = fakeContainer(
+            requestHandler = {
+                respond(
+                    content = UserResponses.USER_DETAILS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val result = subject.user.getUserDetails(userName = "someuser")
+
+        assertEquals(1, result.id)
+    }
+
+    @Test
     fun `getUserDetails should pass fields and userName to service`() = runTest {
         var capturedFields: String? = null
         var capturedUserName: String? = null
         val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
             requestHandler = {
                 capturedFields = it.url.parameters["fields"]
                 capturedUserName = it.url.encodedPath.split("/").last()
