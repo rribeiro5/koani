@@ -475,6 +475,11 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             offset: Int? = null,
         ): PaginatedList<UserAnimeListItem> {
             container.logger.d { "Getting user anime list for user: $userName" }
+            if (userName.equals("@me", ignoreCase = true)) {
+                requireAuth(container.tokenManager.accessToken()) {
+                    "User is not authenticated".also { container.logger.e(it) }
+                }
+            }
             return container.animeService.getUserAnimeList(
                 userName = userName,
                 status = status?.takeIf { it != UserAnimeListStatusType.Unknown }?.toAnimeApiValue(),
@@ -647,6 +652,11 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             offset: Int? = null,
         ): PaginatedList<UserMangaListItem> {
             container.logger.d { "Getting user manga list for user: $userName" }
+            if (userName.equals("@me", ignoreCase = true)) {
+                requireAuth(container.tokenManager.accessToken()) {
+                    "User is not authenticated".also { container.logger.e(it) }
+                }
+            }
             return container.mangaService.getUserMangaList(
                 userName = userName,
                 status = status?.takeIf { it != UserMangaListStatusType.Unknown }?.toMangaApiValue(),
@@ -821,8 +831,10 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             fields: List<UserField>? = null,
         ): UserModel {
             container.logger.d { "Getting user details for user: $userName" }
-            requireAuth(container.tokenManager.accessToken()) {
-                "User is not authenticated".also { container.logger.e(it) }
+            if (userName.equals("@me", ignoreCase = true)) {
+                requireAuth(container.tokenManager.accessToken()) {
+                    "User is not authenticated".also { container.logger.e(it) }
+                }
             }
             return container.userService.getUserDetails(
                 userName = userName,

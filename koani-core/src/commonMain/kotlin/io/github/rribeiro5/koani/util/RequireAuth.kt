@@ -11,7 +11,7 @@ internal fun requireAuth(accessToken: String?, lazyMessage: () -> String) {
         val message = lazyMessage()
         throw UnauthorizedException(
             error = null,
-            apiMessage = message
+            apiMessage = message,
         )
     }
 }
