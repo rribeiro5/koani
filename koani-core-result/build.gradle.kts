@@ -49,6 +49,13 @@ kotlin {
         commonMain.dependencies {
             api(project(":koani-core"))
         }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+        }
+        jvmTest.dependencies {
+            implementation(libs.mockk)
+        }
     }
 }
 
