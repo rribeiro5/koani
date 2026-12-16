@@ -15,7 +15,9 @@ dokka {
 
 dependencies {
     kover(project(":koani-core"))
+    kover(project(":koani-core-result"))
     kover(project(":koani-auth-persistence-ksafe"))
     dokka(project(":koani-core"))
+    dokka(project(":koani-core-result"))
     dokka(project(":koani-auth-persistence-ksafe"))
 }
