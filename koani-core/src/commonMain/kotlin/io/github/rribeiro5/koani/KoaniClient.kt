@@ -31,6 +31,7 @@ import io.github.rribeiro5.koani.manga.UserMangaListStatusType
 import io.github.rribeiro5.koani.manga.mapper.toDomain
 import io.github.rribeiro5.koani.user.UserField
 import io.github.rribeiro5.koani.user.mapper.toDomain
+import io.github.rribeiro5.koani.util.requireAuth
 import io.github.rribeiro5.koani.util.sanitize
 import io.github.rribeiro5.koani.anime.Anime as AnimeModel
 import io.github.rribeiro5.koani.anime.RankedAnime as RankedAnimeModel
@@ -444,6 +445,9 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             fields: List<AnimeField>? = null,
         ): PaginatedList<AnimeModel> {
             container.logger.d { "Getting suggested anime" }
+            requireAuth(container.tokenManager.accessToken()) {
+                "User is not authenticated".also { container.logger.e(it) }
+            }
             return container.animeService.getSuggestedAnime(
                 limit = limit,
                 offset = offset,
@@ -510,6 +514,9 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             comments: String? = null,
         ): UserAnimeListStatus {
             container.logger.d { "Updating user anime list status for id: $animeId" }
+            requireAuth(container.tokenManager.accessToken()) {
+                "User is not authenticated".also { container.logger.e(it) }
+            }
             return container.animeService.updateUserAnimeListStatus(
                 animeId = animeId,
                 status = status?.takeIf { it != UserAnimeListStatusType.Unknown }?.toAnimeApiValue(),
@@ -535,6 +542,9 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             animeId: Int,
         ) {
             container.logger.d { "Deleting user anime list status for id: $animeId" }
+            requireAuth(container.tokenManager.accessToken()) {
+                "User is not authenticated".also { container.logger.e(it) }
+            }
             container.animeService.deleteUserAnimeListItem(animeId = animeId)
         }
     }
@@ -678,6 +688,9 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             comments: String? = null,
         ): UserMangaListStatus {
             container.logger.d { "Updating user manga list status for id: $mangaId" }
+            requireAuth(container.tokenManager.accessToken()) {
+                "User is not authenticated".also { container.logger.e(it) }
+            }
             return container.mangaService.updateUserMangaListStatus(
                 mangaId = mangaId,
                 status = status?.takeIf { it != UserMangaListStatusType.Unknown }?.toMangaApiValue(),
@@ -702,6 +715,9 @@ public class KoaniClient internal constructor(private val container: KoaniContai
          */
         public suspend fun deleteUserMangaListItem(mangaId: Int) {
             container.logger.d { "Deleting user manga list item for id: $mangaId" }
+            requireAuth(container.tokenManager.accessToken()) {
+                "User is not authenticated".also { container.logger.e(it) }
+            }
             container.mangaService.deleteUserMangaListItem(mangaId = mangaId)
         }
     }
@@ -805,6 +821,9 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             fields: List<UserField>? = null,
         ): UserModel {
             container.logger.d { "Getting user details for user: $userName" }
+            requireAuth(container.tokenManager.accessToken()) {
+                "User is not authenticated".also { container.logger.e(it) }
+            }
             return container.userService.getUserDetails(
                 userName = userName,
                 fields = fields?.map { it.fieldName },
