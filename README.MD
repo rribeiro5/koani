@@ -41,6 +41,9 @@ koani = "<latest-version>"
 # Core client library (Required)
 koani-core = { module = "io.github.rribeiro5:koani-core", version.ref = "koani" }
 
+# Optional: Result adapter paradigm support
+koani-core-result = { module = "io.github.rribeiro5:koani-core-result", version.ref = "koani" }
+
 # Optional: Secure token persistence support using KSafe
 koani-auth-persistence-ksafe = { module = "io.github.rribeiro5:koani-auth-persistence-ksafe", version.ref = "koani" }
 ```
@@ -52,6 +55,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.koani.core)
+
+            // Optional: Result adapter paradigm support
+            implementation(libs.koani.core.result)
 
             // Optional: Secure token persistence support
             implementation(libs.koani.auth.persistence.ksafe)

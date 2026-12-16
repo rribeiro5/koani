@@ -49,3 +49,30 @@ suspend fun safeFetchAnimeDetails(animeId: Int) {
     }
 }
 ```
+
+## Functional Error Handling with Result (`koani-core-result`)
+
+If you prefer a functional approach over `try-catch` blocks, Koani provides the `koani-core-result` artifact. It introduces `WithResult` extension functions for all API operations, wrapping responses in Kotlin's standard `Result<T>` type:
+
+```kotlin
+import io.github.rribeiro5.koani.getAnimeDetailsWithResult
+import io.github.rribeiro5.koani.error.NotFoundException
+
+suspend fun safeFetchAnimeWithResult(animeId: Int) {
+    client.anime.getAnimeDetailsWithResult(animeId = animeId)
+        .onSuccess { anime ->
+            println("Loaded: ${anime.title}")
+        }
+        .onFailure { error ->
+            when (error) {
+                is NotFoundException -> println("Anime not found.")
+                else -> println("Error: ${error.message}")
+            }
+        }
+}
+```
+
+### Structured Concurrency & Cancellation
+
+The `koani-core-result` adapters automatically re-throw coroutine `CancellationException` instances rather than capturing them as failures. This guarantees that coroutine cancellation and structured concurrency behave correctly without swallowing cancellation signals.
+
