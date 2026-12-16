@@ -653,6 +653,7 @@ style:
     excludeImportStatements: true
     excludeCommentStatements: true
     excludeRawStrings: true
+    ignoreAnnotated: ['Test']
   MayBeConstant:
     active: true
   ModifierOrder:
