@@ -35,6 +35,7 @@ dependencyResolutionManagement {
 }
 
 include(":koani-core")
+include(":koani-core-result")
 include(":koani-auth-persistence-ksafe")
 include(":integration-tests")
 

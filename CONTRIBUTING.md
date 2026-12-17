@@ -52,6 +52,7 @@ Koani is structured as a Kotlin Multiplatform (KMP) project:
 ```
 koani/
 ├── koani-core/                      # Core KMP library targeting Android, iOS, JVM, JS, WasmJS
+├── koani-core-result/               # Result adapter extensions module
 ├── koani-auth-persistence-ksafe/    # Secure token persistence integration using KSafe
 ├── integration-tests/               # Live integration test suite against MyAnimeList API
 ├── samples/                         # Example applications
