@@ -59,8 +59,6 @@ public fun KoaniClient(
  * Main entry point for the Koani library to interact with the MyAnimeList API.
  *
  * Use [KoaniClient.Builder] to create an instance of this client.
- *
- * @property container The internal container holding dependencies and configuration.
  */
 public class KoaniClient internal constructor(private val container: KoaniContainer) {
 
@@ -111,8 +109,6 @@ public class KoaniClient internal constructor(private val container: KoaniContai
 
     /**
      * Handles authentication and token management.
-     *
-     * @property container The internal container holding dependencies and configuration.
      */
     public class Auth internal constructor(private val container: KoaniContainer) {
         /**
@@ -321,8 +317,6 @@ public class KoaniClient internal constructor(private val container: KoaniContai
 
     /**
      * Handles anime-related operations.
-     *
-     * @property container The internal container holding dependencies and configuration.
      */
     public class Anime internal constructor(private val container: KoaniContainer) {
         /**
@@ -556,8 +550,6 @@ public class KoaniClient internal constructor(private val container: KoaniContai
 
     /**
      * Handles manga-related operations.
-     *
-     * @property container The internal container holding dependencies and configuration.
      */
     public class Manga internal constructor(private val container: KoaniContainer) {
         /**
@@ -734,8 +726,6 @@ public class KoaniClient internal constructor(private val container: KoaniContai
 
     /**
      * Handles forum-related operations.
-     *
-     * @property container The internal container holding dependencies and configuration.
      */
     public class Forum internal constructor(private val container: KoaniContainer) {
         /**
@@ -811,8 +801,6 @@ public class KoaniClient internal constructor(private val container: KoaniContai
 
     /**
      * Handles user-related operations.
-     *
-     * @property container The internal container holding dependencies and configuration.
      */
     public class User internal constructor(private val container: KoaniContainer) {
         /**
