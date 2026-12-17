@@ -21,7 +21,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -63,7 +63,7 @@ jobs:
           git add "$TOML_FILE"
 
       - name: Generate Release Notes
-        uses: actions/github-script@v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         id: release-notes
         env:
           VERSION: ${{ steps.validate.outputs.version }}
@@ -94,7 +94,7 @@ jobs:
             console.log("Generated and saved release-notes.md successfully");
 
       - name: Update Changelog in Documentation
-        uses: actions/github-script@v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           VERSION: ${{ steps.validate.outputs.version }}
         with:
@@ -132,7 +132,7 @@ jobs:
           git push origin "${{ steps.branch.outputs.branch_name }}" --force
 
       - name: Create Draft GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: v${{ steps.validate.outputs.version }}
           name: v${{ steps.validate.outputs.version }}
@@ -141,7 +141,7 @@ jobs:
           prerelease: ${{ contains(steps.validate.outputs.version, '-') }}
 
       - name: Create Pull Request to Base Branch
-        uses: actions/github-script@v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           VERSION: ${{ steps.validate.outputs.version }}
           BRANCH_NAME: ${{ steps.branch.outputs.branch_name }}
