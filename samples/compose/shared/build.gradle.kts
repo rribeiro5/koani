@@ -14,6 +14,8 @@ kotlin {
         compileSdk = 37
         minSdk = 26
         compilerOptions { jvmTarget = JvmTarget.JVM_17 }
+
+        withHostTest {}
     }
 
     jvm {
