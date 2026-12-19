@@ -40,6 +40,9 @@ public enum class AnimeField(internal val fieldName: String) {
     /** Represents the num_scoring_users field in the API response. */
     NUM_SCORING_USERS("num_scoring_users"),
 
+    /** Represents the num_favorites field in the API response. */
+    NUM_FAVORITES("num_favorites"),
+
     /** Represents the nsfw field in the API response. */
     NSFW("nsfw"),
 
@@ -98,5 +101,14 @@ public enum class AnimeField(internal val fieldName: String) {
     STUDIOS("studios"),
 
     /** Represents the statistics field in the API response. */
-    STATISTICS("statistics")
+    STATISTICS("statistics"),
+
+    /** Represents the opening_themes field in the API response. */
+    OPENING_THEMES("opening_themes"),
+
+    /** Represents the ending_themes field in the API response. */
+    ENDING_THEMES("ending_themes"),
+
+    /** Represents the videos field in the API response. */
+    VIDEOS("videos")
 }

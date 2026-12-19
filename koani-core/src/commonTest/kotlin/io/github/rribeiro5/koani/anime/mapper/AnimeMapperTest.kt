@@ -18,8 +18,10 @@ import io.github.rribeiro5.koani.anime.dto.StartSeasonResponse
 import io.github.rribeiro5.koani.anime.dto.StatisticsResponse
 import io.github.rribeiro5.koani.anime.dto.StatisticsStatusResponse
 import io.github.rribeiro5.koani.anime.dto.StudioResponse
+import io.github.rribeiro5.koani.anime.dto.ThemeResponse
 import io.github.rribeiro5.koani.anime.dto.UserAnimeListEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.UserAnimeListStatusResponse
+import io.github.rribeiro5.koani.anime.dto.VideoResponse
 import io.github.rribeiro5.koani.core.Nsfw
 import io.github.rribeiro5.koani.core.dto.AlternativeTitlesResponse
 import io.github.rribeiro5.koani.core.dto.GenreResponse
@@ -49,26 +51,24 @@ class AnimeMapperTest {
             popularity = 1,
             numListUsers = 100,
             numScoringUsers = 50,
+            numFavorites = 75,
             nsfw = "white",
             createdAt = "2023-01-01T00:00:00Z",
             updatedAt = "2023-01-02T00:00:00Z",
             mediaType = "tv",
             status = "finished_airing",
             genres = listOf(GenreResponse(1, "Sci-Fi")),
-            myListStatus = UserAnimeListStatusResponse(
-                status = "watching",
-                score = 10,
-                numEpisodesWatched = 5,
-                isRewatching = false,
-                updatedAt = "2023-01-03T00:00:00Z"
-            ),
+            myListStatus = UserAnimeListStatusResponse("watching", 10, 5, false, "2023-01-03T00:00:00Z"),
             numEpisodes = 26,
             startSeason = StartSeasonResponse(1998, "spring"),
             broadcast = BroadcastResponse("friday", "01:00"),
             source = "original",
             averageEpisodeDuration = 1440,
             rating = "r",
-            studios = listOf(StudioResponse(1, "Sunrise"))
+            studios = listOf(StudioResponse(1, "Sunrise")),
+            openingThemes = listOf(ThemeResponse(1, 1, "\"Tank!\" by Seatbelts")),
+            endingThemes = listOf(ThemeResponse(2, 1, "\"The Real Folk Blues\" by Seatbelts")),
+            videos = listOf(VideoResponse(10, "PV1", "https://yt.com/1", 1600715872000L, 1600715873000L, "https://img.com/1"))
         )
 
         val domain = response.toDomain()
@@ -88,8 +88,13 @@ class AnimeMapperTest {
         assertEquals(DayOfWeek.Friday, domain.broadcast?.dayOfTheWeek)
         assertEquals(Source.Original, domain.source)
         assertEquals(Rating.R, domain.rating)
-        assertEquals(1, domain.studios?.size)
+        assertEquals(75, domain.numFavorites)
         assertEquals("Sunrise", domain.studios?.get(0)?.name)
+        assertEquals("\"Tank!\" by Seatbelts", domain.openingThemes?.get(0)?.text)
+        assertEquals("\"The Real Folk Blues\" by Seatbelts", domain.endingThemes?.get(0)?.text)
+        assertEquals("PV1", domain.videos?.get(0)?.title)
+        assertEquals(1600715872000L, domain.videos?.get(0)?.createdAt?.toEpochMilliseconds())
+        assertEquals(1600715873000L, domain.videos?.get(0)?.updatedAt?.toEpochMilliseconds())
     }
 
     @Test

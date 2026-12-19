@@ -5,9 +5,9 @@ import io.github.rribeiro5.koani.core.dto.AlternativeTitlesResponse
 import io.github.rribeiro5.koani.core.dto.GenreResponse
 import io.github.rribeiro5.koani.core.dto.PictureResponse
 import io.github.rribeiro5.koani.core.dto.RankingResponse
-import io.github.rribeiro5.koani.manga.UserMangaListStatusType
 import io.github.rribeiro5.koani.manga.MangaStatus
 import io.github.rribeiro5.koani.manga.MediaType
+import io.github.rribeiro5.koani.manga.UserMangaListStatusType
 import io.github.rribeiro5.koani.manga.dto.AuthorNodeResponse
 import io.github.rribeiro5.koani.manga.dto.AuthorResponse
 import io.github.rribeiro5.koani.manga.dto.MangaRankingEdgeResponse
@@ -36,20 +36,14 @@ class MangaMapperTest {
             popularity = 1,
             numListUsers = 100,
             numScoringUsers = 50,
+            numFavorites = 25,
             nsfw = "white",
             createdAt = "2023-01-01T00:00:00Z",
             updatedAt = "2023-01-02T00:00:00Z",
             mediaType = "manga",
             status = "currently_publishing",
             genres = listOf(GenreResponse(1, "Action")),
-            myListStatus = UserMangaListStatusResponse(
-                status = "reading",
-                score = 10,
-                numVolumesRead = 5,
-                numChaptersRead = 100,
-                isRereading = false,
-                updatedAt = "2023-01-03T00:00:00Z"
-            ),
+            myListStatus = UserMangaListStatusResponse("reading", 10, 5, 100, false, "2023-01-03T00:00:00Z"),
             numVolumes = 100,
             numChapters = 1000,
             authors = listOf(AuthorResponse(AuthorNodeResponse(1, "Eiichiro", "Oda"), "story_and_art")),
@@ -63,6 +57,7 @@ class MangaMapperTest {
         assertNotNull(domain.mainPicture)
         assertEquals(response.mainPicture?.medium, domain.mainPicture.medium)
         assertEquals(response.alternativeTitles?.en, domain.alternativeTitles?.en)
+        assertEquals(25, domain.numFavorites)
         assertEquals(Nsfw.White, domain.nsfw)
         assertEquals(MediaType.Manga, domain.mediaType)
         assertEquals(MangaStatus.CurrentlyPublishing, domain.status)

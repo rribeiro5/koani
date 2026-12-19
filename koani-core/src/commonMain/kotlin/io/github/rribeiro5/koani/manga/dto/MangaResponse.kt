@@ -33,6 +33,8 @@ internal data class MangaResponse(
     val numListUsers: Int? = null,
     @SerialName("num_scoring_users")
     val numScoringUsers: Int? = null,
+    @SerialName("num_favorites")
+    val numFavorites: Int? = null,
     @SerialName("nsfw")
     val nsfw: String? = null,
     @SerialName("created_at")

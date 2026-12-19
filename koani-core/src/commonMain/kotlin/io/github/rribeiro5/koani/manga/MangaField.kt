@@ -40,6 +40,9 @@ public enum class MangaField(internal val fieldName: String) {
     /** Represents the num_scoring_users field in the API response. */
     NUM_SCORING_USERS("num_scoring_users"),
 
+    /** Represents the num_favorites field in the API response. */
+    NUM_FAVORITES("num_favorites"),
+
     /** Represents the nsfw field in the API response. */
     NSFW("nsfw"),
 

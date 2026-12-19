@@ -48,6 +48,7 @@ internal fun MangaResponse.toDomain(): Manga = Manga(
     popularity = popularity,
     numListUsers = numListUsers,
     numScoringUsers = numScoringUsers,
+    numFavorites = numFavorites,
     nsfw = nsfw?.toNsfw(),
     createdAt = createdAt?.toDateTime(),
     updatedAt = updatedAt?.toDateTime(),
@@ -146,6 +147,7 @@ internal fun UserMangaListEdgeResponse.toDomain(): UserMangaListItem = UserManga
 private fun String.toMediaType(): MediaType? = when (this) {
     "manga" -> MediaType.Manga
     "novel" -> MediaType.Novel
+    "light_novel" -> MediaType.LightNovel
     "one_shot" -> MediaType.OneShot
     "doujinshi" -> MediaType.Doujinshi
     "manhwa" -> MediaType.Manhwa
