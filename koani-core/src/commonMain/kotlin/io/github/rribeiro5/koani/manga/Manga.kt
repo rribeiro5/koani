@@ -23,6 +23,7 @@ import kotlin.time.Instant
  * @property popularity The popularity rank of the manga.
  * @property numListUsers The number of users who have the manga in their list.
  * @property numScoringUsers The number of users who have scored the manga.
+ * @property numFavorites The number of users who have favorited the manga.
  * @property nsfw The NSFW rating of the manga.
  * @property createdAt The time when the manga record was created.
  * @property updatedAt The time when the manga record was last updated.
@@ -53,6 +54,7 @@ public data class Manga(
     val popularity: Int? = null,
     val numListUsers: Int? = null,
     val numScoringUsers: Int? = null,
+    val numFavorites: Int? = null,
     val nsfw: Nsfw? = null,
     val createdAt: Instant? = null,
     val updatedAt: Instant? = null,
@@ -252,6 +254,8 @@ public enum class MediaType {
     Manga,
     /** Novel. */
     Novel,
+    /** Light novel. */
+    LightNovel,
     /** One-shot manga. */
     OneShot,
     /** Doujinshi. */

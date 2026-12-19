@@ -23,6 +23,7 @@ import kotlin.time.Instant
  * @property popularity The popularity rank of the anime.
  * @property numListUsers The number of users who have the anime in their list.
  * @property numScoringUsers The number of users who have scored the anime.
+ * @property numFavorites The number of users who have favorited the anime.
  * @property nsfw The NSFW rating of the anime.
  * @property createdAt The time when the anime record was created.
  * @property updatedAt The time when the anime record was last updated.
@@ -43,6 +44,9 @@ import kotlin.time.Instant
  * @property recommendations A list of recommended anime based on this one.
  * @property studios The studios that produced the anime.
  * @property statistics Statistical data about the anime.
+ * @property openingThemes The opening themes of the anime.
+ * @property endingThemes The ending themes of the anime.
+ * @property videos Videos related to the anime.
  */
 public data class Anime(
     val id: Int,
@@ -57,6 +61,7 @@ public data class Anime(
     val popularity: Int? = null,
     val numListUsers: Int? = null,
     val numScoringUsers: Int? = null,
+    val numFavorites: Int? = null,
     val nsfw: Nsfw? = null,
     val createdAt: Instant? = null,
     val updatedAt: Instant? = null,
@@ -77,6 +82,9 @@ public data class Anime(
     val recommendations: List<Recommendation>? = null,
     val studios: List<Studio>? = null,
     val statistics: Statistics? = null,
+    val openingThemes: List<Theme>? = null,
+    val endingThemes: List<Theme>? = null,
+    val videos: List<Video>? = null,
 )
 
 /**
@@ -191,6 +199,38 @@ public data class RelatedManga(
 public data class Recommendation(
     val node: AnimeNode,
     val numRecommendations: Int,
+)
+
+/**
+ * Represents an anime opening or ending theme.
+ *
+ * @property id The unique identifier for the theme.
+ * @property animeId The ID of the anime the theme belongs to.
+ * @property text The title and artist text for the theme.
+ */
+public data class Theme(
+    val id: Int,
+    val animeId: Int,
+    val text: String,
+)
+
+/**
+ * Represents a video related to an anime (e.g. trailer, PV).
+ *
+ * @property id The unique identifier for the video.
+ * @property title The title of the video.
+ * @property url The URL of the video.
+ * @property createdAt The creation timestamp of the video.
+ * @property updatedAt The last updated timestamp of the video.
+ * @property thumbnail The thumbnail image URL of the video.
+ */
+public data class Video(
+    val id: Int,
+    val title: String,
+    val url: String,
+    val createdAt: Instant? = null,
+    val updatedAt: Instant? = null,
+    val thumbnail: String? = null,
 )
 
 /**
@@ -347,12 +387,16 @@ public enum class Source {
     Novel,
     /** Light novel source. */
     LightNovel,
+    /** Web novel source. */
+    WebNovel,
     /** Visual novel source. */
     VisualNovel,
     /** Game source. */
     Game,
     /** Video game source. */
     VideoGame,
+    /** Mixed media source. */
+    MixedMedia,
     /** Card game source. */
     CardGame,
     /** Book source. */

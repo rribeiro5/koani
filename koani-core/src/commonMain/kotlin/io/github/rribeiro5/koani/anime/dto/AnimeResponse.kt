@@ -33,6 +33,8 @@ internal data class AnimeResponse(
     val numListUsers: Int? = null,
     @SerialName("num_scoring_users")
     val numScoringUsers: Int? = null,
+    @SerialName("num_favorites")
+    val numFavorites: Int? = null,
     @SerialName("nsfw")
     val nsfw: String? = null,
     @SerialName("created_at")
@@ -73,6 +75,12 @@ internal data class AnimeResponse(
     val studios: List<StudioResponse>? = null,
     @SerialName("statistics")
     val statistics: StatisticsResponse? = null,
+    @SerialName("opening_themes")
+    val openingThemes: List<ThemeResponse>? = null,
+    @SerialName("ending_themes")
+    val endingThemes: List<ThemeResponse>? = null,
+    @SerialName("videos")
+    val videos: List<VideoResponse>? = null,
 )
 
 @Serializable
@@ -185,4 +193,30 @@ internal data class AnimeNodeResponse(
     val title: String,
     @SerialName("main_picture")
     val mainPicture: PictureResponse? = null,
+)
+
+@Serializable
+internal data class ThemeResponse(
+    @SerialName("id")
+    val id: Int,
+    @SerialName("anime_id")
+    val animeId: Int,
+    @SerialName("text")
+    val text: String,
+)
+
+@Serializable
+internal data class VideoResponse(
+    @SerialName("id")
+    val id: Int,
+    @SerialName("title")
+    val title: String,
+    @SerialName("url")
+    val url: String,
+    @SerialName("created_at")
+    val createdAt: Long? = null,
+    @SerialName("updated_at")
+    val updatedAt: Long? = null,
+    @SerialName("thumbnail")
+    val thumbnail: String? = null,
 )

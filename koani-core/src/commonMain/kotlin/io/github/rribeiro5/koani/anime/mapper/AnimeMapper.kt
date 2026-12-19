@@ -17,9 +17,11 @@ import io.github.rribeiro5.koani.anime.StartSeason
 import io.github.rribeiro5.koani.anime.Statistics
 import io.github.rribeiro5.koani.anime.StatisticsStatus
 import io.github.rribeiro5.koani.anime.Studio
+import io.github.rribeiro5.koani.anime.Theme
 import io.github.rribeiro5.koani.anime.UserAnimeListItem
 import io.github.rribeiro5.koani.anime.UserAnimeListStatus
 import io.github.rribeiro5.koani.anime.UserAnimeListStatusType
+import io.github.rribeiro5.koani.anime.Video
 import io.github.rribeiro5.koani.anime.dto.AnimeNodeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeRankingEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeResponse
@@ -31,8 +33,10 @@ import io.github.rribeiro5.koani.anime.dto.StartSeasonResponse
 import io.github.rribeiro5.koani.anime.dto.StatisticsResponse
 import io.github.rribeiro5.koani.anime.dto.StatisticsStatusResponse
 import io.github.rribeiro5.koani.anime.dto.StudioResponse
+import io.github.rribeiro5.koani.anime.dto.ThemeResponse
 import io.github.rribeiro5.koani.anime.dto.UserAnimeListEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.UserAnimeListStatusResponse
+import io.github.rribeiro5.koani.anime.dto.VideoResponse
 import io.github.rribeiro5.koani.core.mapper.toDate
 import io.github.rribeiro5.koani.core.mapper.toDateTime
 import io.github.rribeiro5.koani.core.mapper.toDomain
@@ -54,6 +58,7 @@ internal fun AnimeResponse.toDomain(): Anime = Anime(
     popularity = popularity,
     numListUsers = numListUsers,
     numScoringUsers = numScoringUsers,
+    numFavorites = numFavorites,
     nsfw = nsfw?.toNsfw(),
     createdAt = createdAt?.toDateTime(),
     updatedAt = updatedAt?.toDateTime(),
@@ -73,7 +78,10 @@ internal fun AnimeResponse.toDomain(): Anime = Anime(
     relatedManga = relatedManga?.map { it.toDomain() },
     recommendations = recommendations?.map { it.toDomain() },
     studios = studios?.map { it.toDomain() },
-    statistics = statistics?.toDomain()
+    statistics = statistics?.toDomain(),
+    openingThemes = openingThemes?.map { it.toDomain() },
+    endingThemes = endingThemes?.map { it.toDomain() },
+    videos = videos?.map { it.toDomain() }
 )
 
 internal fun UserAnimeListStatusResponse.toDomain(): UserAnimeListStatus = UserAnimeListStatus(
@@ -121,6 +129,21 @@ internal fun RecommendationResponse.toDomain(): Recommendation = Recommendation(
 internal fun StudioResponse.toDomain(): Studio = Studio(
     id = id,
     name = name
+)
+
+internal fun ThemeResponse.toDomain(): Theme = Theme(
+    id = id,
+    animeId = animeId,
+    text = text
+)
+
+internal fun VideoResponse.toDomain(): Video = Video(
+    id = id,
+    title = title,
+    url = url,
+    createdAt = createdAt?.let { Instant.fromEpochMilliseconds(it) },
+    updatedAt = updatedAt?.let { Instant.fromEpochMilliseconds(it) },
+    thumbnail = thumbnail
 )
 
 internal fun StatisticsResponse.toDomain(): Statistics = Statistics(
@@ -221,9 +244,11 @@ private fun String.toSource(): Source? = when (this) {
     "digital_manga" -> Source.DigitalManga
     "novel" -> Source.Novel
     "light_novel" -> Source.LightNovel
+    "web_novel" -> Source.WebNovel
     "visual_novel" -> Source.VisualNovel
     "game" -> Source.Game
     "video_game" -> Source.VideoGame
+    "mixed_media" -> Source.MixedMedia
     "card_game" -> Source.CardGame
     "book" -> Source.Book
     "picture_book" -> Source.PictureBook
