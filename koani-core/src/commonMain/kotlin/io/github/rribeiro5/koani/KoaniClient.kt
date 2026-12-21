@@ -884,6 +884,19 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             ).toDomain()
         }
 
+        /**
+         * Retrieves the authenticated user's friends.
+         *
+         * **Note:** This API is experimental because the friends endpoint (`GET users/@me/friends`)
+         * is undocumented on MyAnimeList and may change without notice. Currently, only "@me" is supported.
+         *
+         * @param userName The username. Defaults to "@me" for the authenticated user.
+         * @param limit The maximum number of results to return.
+         * @param offset The number of results to skip.
+         * @param fields The optional fields to include in each user response.
+         * @return A [PaginatedList] of [UserModel] items.
+         * @throws KoaniException if the request fails or the user is not authenticated for `"@me"`.
+         */
         @ExperimentalKoaniApi
         public suspend fun getFriends(
             userName: String = "@me",
