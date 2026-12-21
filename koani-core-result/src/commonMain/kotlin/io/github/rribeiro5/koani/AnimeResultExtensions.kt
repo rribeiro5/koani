@@ -1,7 +1,9 @@
 package io.github.rribeiro5.koani
 
 import io.github.rribeiro5.koani.anime.Anime
+import io.github.rribeiro5.koani.anime.AnimeCharacter
 import io.github.rribeiro5.koani.anime.AnimeField
+import io.github.rribeiro5.koani.character.CharacterField
 import io.github.rribeiro5.koani.anime.AnimeRankingType
 import io.github.rribeiro5.koani.anime.RankedAnime
 import io.github.rribeiro5.koani.anime.Season
@@ -47,6 +49,34 @@ public suspend fun KoaniClient.Anime.getAnimeDetailsWithResult(
     fields: List<AnimeField>? = null,
 ): Result<Anime> = suspendResultOf {
     getAnimeDetails(animeId = animeId, fields = fields)
+}
+
+/**
+ * Retrieves the list of characters for a specific anime as a [Result].
+ *
+ * **Note:** This API is experimental because the anime characters endpoint (`GET anime/{anime_id}/characters`)
+ * is undocumented on MyAnimeList and may change without notice.
+ *
+ * @param animeId The unique identifier of the anime.
+ * @param limit The maximum number of results to return.
+ * @param offset The number of results to skip.
+ * @param fields The list of optional fields to include in the character response.
+ * @return A [Result] containing a [PaginatedList] of [AnimeCharacter] items.
+ * @see [KoaniClient.Anime.getAnimeCharacters]
+ */
+@ExperimentalKoaniApi
+public suspend fun KoaniClient.Anime.getAnimeCharactersWithResult(
+    animeId: Int,
+    limit: Int? = null,
+    offset: Int? = null,
+    fields: List<CharacterField>? = null,
+): Result<PaginatedList<AnimeCharacter>> = suspendResultOf {
+    getAnimeCharacters(
+        animeId = animeId,
+        limit = limit,
+        offset = offset,
+        fields = fields
+    )
 }
 
 /**

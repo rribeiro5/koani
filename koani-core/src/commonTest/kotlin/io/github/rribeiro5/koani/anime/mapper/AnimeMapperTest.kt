@@ -1,5 +1,6 @@
 package io.github.rribeiro5.koani.anime.mapper
 
+import io.github.rribeiro5.koani.ExperimentalKoaniApi
 import io.github.rribeiro5.koani.anime.AnimeStatus
 import io.github.rribeiro5.koani.anime.DayOfWeek
 import io.github.rribeiro5.koani.anime.MediaType
@@ -7,6 +8,8 @@ import io.github.rribeiro5.koani.anime.Rating
 import io.github.rribeiro5.koani.anime.Season
 import io.github.rribeiro5.koani.anime.Source
 import io.github.rribeiro5.koani.anime.UserAnimeListStatusType
+import io.github.rribeiro5.koani.anime.dto.AnimeCharacterEdgeResponse
+import io.github.rribeiro5.koani.character.dto.CharacterResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeNodeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeRankingEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeResponse
@@ -162,6 +165,19 @@ class AnimeMapperTest {
         val domain = response.toDomain()
         assertEquals(1, domain.node.id)
         assertEquals(5, domain.numRecommendations)
+    }
+
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `AnimeCharacterEdgeResponse toDomain should map fields`() {
+        val response = AnimeCharacterEdgeResponse(
+            node = CharacterResponse(id = 66171, firstName = "Kyouko", lastName = "Hori"),
+            role = "Main"
+        )
+        val domain = response.toDomain()
+        assertEquals(66171, domain.character.id)
+        assertEquals("Kyouko", domain.character.firstName)
+        assertEquals("Main", domain.role)
     }
 
     @Test

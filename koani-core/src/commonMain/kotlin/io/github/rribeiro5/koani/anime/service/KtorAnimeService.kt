@@ -1,5 +1,6 @@
 package io.github.rribeiro5.koani.anime.service
 
+import io.github.rribeiro5.koani.anime.dto.AnimeCharacterEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeListEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeRankingEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeResponse
@@ -42,6 +43,17 @@ internal class KtorAnimeService(
     ): AnimeResponse = httpClient.get("v2/anime/$animeId") {
         fields?.let { parameter("fields", it.joinToString(",")) }
     }.body<AnimeResponse>()
+
+    override suspend fun getAnimeCharacters(
+        animeId: Int,
+        limit: Int?,
+        offset: Int?,
+        fields: List<String>?,
+    ): PaginatedListResponse<AnimeCharacterEdgeResponse> = httpClient.get("v2/anime/$animeId/characters") {
+        parameter("limit", limit)
+        parameter("offset", offset)
+        fields?.let { parameter("fields", it.joinToString(",")) }
+    }.body()
 
     override suspend fun getAnimeRanking(
         rankingType: String,

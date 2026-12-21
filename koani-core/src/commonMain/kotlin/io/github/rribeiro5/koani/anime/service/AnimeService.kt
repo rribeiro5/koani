@@ -1,5 +1,6 @@
 package io.github.rribeiro5.koani.anime.service
 
+import io.github.rribeiro5.koani.anime.dto.AnimeCharacterEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeRankingEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeResponse
 import io.github.rribeiro5.koani.anime.dto.UserAnimeListEdgeResponse
@@ -18,6 +19,13 @@ internal interface AnimeService {
         animeId: Int,
         fields: List<String>? = null,
     ): AnimeResponse
+
+    suspend fun getAnimeCharacters(
+        animeId: Int,
+        limit: Int? = null,
+        offset: Int? = null,
+        fields: List<String>? = null,
+    ): PaginatedListResponse<AnimeCharacterEdgeResponse>
 
     suspend fun getAnimeRanking(
         rankingType: String,

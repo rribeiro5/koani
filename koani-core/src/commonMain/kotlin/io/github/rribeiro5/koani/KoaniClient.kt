@@ -36,6 +36,7 @@ import io.github.rribeiro5.koani.character.mapper.toDomain
 import io.github.rribeiro5.koani.util.requireAuth
 import io.github.rribeiro5.koani.util.sanitize
 import io.github.rribeiro5.koani.anime.Anime as AnimeModel
+import io.github.rribeiro5.koani.anime.AnimeCharacter as AnimeCharacterModel
 import io.github.rribeiro5.koani.anime.RankedAnime as RankedAnimeModel
 import io.github.rribeiro5.koani.anime.mapper.toApiValue as toAnimeApiValue
 import io.github.rribeiro5.koani.user.User as UserModel
@@ -375,6 +376,35 @@ public class KoaniClient internal constructor(private val container: KoaniContai
                 animeId = animeId,
                 fields = fields?.map { it.fieldName },
             ).toDomain()
+        }
+
+        /**
+         * Retrieves the list of characters for a specific anime.
+         *
+         * **Note:** This API is experimental because the anime characters endpoint (`GET anime/{anime_id}/characters`)
+         * is undocumented on MyAnimeList and may change without notice.
+         *
+         * @param animeId The unique identifier of the anime.
+         * @param limit The maximum number of results to return.
+         * @param offset The number of results to skip.
+         * @param fields The list of optional fields to include in the character response.
+         * @return A [PaginatedList] of [AnimeCharacterModel] items.
+         * @throws KoaniException if the request fails or the API returns an error response.
+         */
+        @ExperimentalKoaniApi
+        public suspend fun getAnimeCharacters(
+            animeId: Int,
+            limit: Int? = null,
+            offset: Int? = null,
+            fields: List<CharacterField>? = null,
+        ): PaginatedList<AnimeCharacterModel> {
+            container.logger.d { "Getting characters for animeId: $animeId" }
+            return container.animeService.getAnimeCharacters(
+                animeId = animeId,
+                limit = limit,
+                offset = offset,
+                fields = fields?.map { it.fieldName },
+            ).toPaginatedList { it.toDomain() }
         }
 
         /**

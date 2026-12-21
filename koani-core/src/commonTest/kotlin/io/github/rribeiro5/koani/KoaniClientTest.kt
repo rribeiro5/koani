@@ -590,6 +590,27 @@ class KoaniClientTest {
         assertEquals("id,mean,rank", capturedFields)
     }
 
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `getAnimeCharacters should return mapped anime characters`() = runTest {
+        val container = fakeContainer(
+            requestHandler = {
+                respond(
+                    content = AnimeResponses.ANIME_CHARACTERS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val result = subject.anime.getAnimeCharacters(42897)
+
+        assertEquals(1, result.data.size)
+        assertEquals(66171, result.data[0].character.id)
+        assertEquals("Main", result.data[0].role)
+    }
+
     @Test
     fun `getAnimeRanking should return ranked anime list`() = runTest {
         val container = fakeContainer(

@@ -1,5 +1,6 @@
 package io.github.rribeiro5.koani.anime.dto
 
+import io.github.rribeiro5.koani.character.dto.CharacterResponse
 import io.github.rribeiro5.koani.core.dto.AlternativeTitlesResponse
 import io.github.rribeiro5.koani.core.dto.GenreResponse
 import io.github.rribeiro5.koani.core.dto.PictureResponse
@@ -219,4 +220,12 @@ internal data class VideoResponse(
     val updatedAt: Long? = null,
     @SerialName("thumbnail")
     val thumbnail: String? = null,
+)
+
+@Serializable
+internal data class AnimeCharacterEdgeResponse(
+    @SerialName("node")
+    val node: CharacterResponse,
+    @SerialName("role")
+    val role: String? = null,
 )

@@ -110,4 +110,28 @@ object AnimeResponses {
           "updated_at": "2023-01-01T00:00:00Z"
         }
     """.trimIndent()
+
+    val ANIME_CHARACTERS = """
+        {
+          "data": [
+            {
+              "node": {
+                "id": 66171,
+                "first_name": "Kyouko",
+                "last_name": "Hori",
+                "alternative_name": "",
+                "main_picture": {
+                  "medium": "https://cdn.myanimelist.net/images/characters/16/318188.jpg"
+                },
+                "biography": "Age: 17",
+                "num_favorites": 13026
+              },
+              "role": "Main"
+            }
+          ],
+          "paging": {
+            "next": "https://api.myanimelist.net/v2/anime/42897/characters?offset=1&limit=1"
+          }
+        }
+    """.trimIndent()
 }
