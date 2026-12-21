@@ -148,6 +148,22 @@ class AnimeTest : BaseIntegrationTest() {
         assertTrue(response.data.isNotEmpty())
     }
 
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `get anime characters`() = runIntegrationTest { client ->
+        val list = performRequest {
+            client.anime.getAnimeList(query = "Horimiya", limit = 1)
+        }
+        val animeId = list.data.first().id
+
+        val response = performRequest {
+            client.anime.getAnimeCharacters(animeId = animeId, limit = 1)
+        }
+
+        assertTrue(response.data.isNotEmpty())
+        assertTrue(response.data.first().character.id != 0)
+    }
+
     @Test
     fun `get authenticated user anime list`() = runIntegrationTest(authenticated = true) { client ->
         val response = performRequest {
