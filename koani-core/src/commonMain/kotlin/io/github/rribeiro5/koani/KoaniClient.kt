@@ -871,6 +871,27 @@ public class KoaniClient internal constructor(private val container: KoaniContai
                 fields = fields?.map { it.fieldName },
             ).toDomain()
         }
+
+        @ExperimentalKoaniApi
+        public suspend fun getFriends(
+            userName: String = "@me",
+            limit: Int? = null,
+            offset: Int? = null,
+            fields: List<UserField>? = null,
+        ): PaginatedList<UserModel> {
+            container.logger.d { "Getting friends for user: $userName" }
+            if (userName.equals("@me", ignoreCase = true)) {
+                requireAuth(container.tokenManager.accessToken()) {
+                    "User is not authenticated".also { container.logger.e(it) }
+                }
+            }
+            return container.userService.getFriends(
+                userName = userName,
+                limit = limit,
+                offset = offset,
+                fields = fields?.map { it.fieldName },
+            ).toPaginatedList { it.toDomain() }
+        }
     }
 
     /**

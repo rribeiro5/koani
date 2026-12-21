@@ -38,6 +38,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalKermitApi::class)
@@ -1089,6 +1090,43 @@ class KoaniClientTest {
     // endregion
 
     // region User tests
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `getFriends should return mapped friends`() = runTest {
+        val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
+            requestHandler = {
+                respond(
+                    content = UserResponses.USER_FRIENDS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val result = subject.user.getFriends()
+
+        assertEquals(1, result.data.size)
+        assertEquals(13271024, result.data[0].id)
+        assertEquals("rafa_ribeiro1", result.data[0].name)
+        assertEquals("", result.data[0].location)
+        assertNotNull(result.data[0].joinedAt)
+    }
+
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `getFriends should throw early UnauthorizedException when not authenticated`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        val exception = assertFailsWith<UnauthorizedException> {
+            subject.user.getFriends()
+        }
+
+        assertEquals(null, exception.error)
+        assertEquals("User is not authenticated", exception.apiMessage)
+    }
+
     @Test
     fun `getUserDetails should return mapped user details`() = runTest {
         val container = fakeContainer(

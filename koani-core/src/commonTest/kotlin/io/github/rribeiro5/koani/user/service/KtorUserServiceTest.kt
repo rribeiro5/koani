@@ -33,4 +33,23 @@ class KtorUserServiceTest {
         assertEquals("testuser", result.name)
         assertEquals("male", result.gender)
     }
+
+    @Test
+    fun `getFriends should return paginated friends`() = runTest {
+        val subject = createSubject {
+            respond(
+                content = UserResponses.USER_FRIENDS,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        val result = subject.getFriends(userName = "@me")
+
+        assertEquals(1, result.data.size)
+        assertEquals(13271024, result.data[0].id)
+        assertEquals("rafa_ribeiro1", result.data[0].name)
+        assertEquals("", result.data[0].location)
+        assertEquals("2021-07-11T18:51:45+00:00", result.data[0].joinedAt)
+    }
 }
