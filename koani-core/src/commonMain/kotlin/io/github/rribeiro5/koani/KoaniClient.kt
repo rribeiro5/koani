@@ -31,12 +31,15 @@ import io.github.rribeiro5.koani.manga.UserMangaListStatusType
 import io.github.rribeiro5.koani.manga.mapper.toDomain
 import io.github.rribeiro5.koani.user.UserField
 import io.github.rribeiro5.koani.user.mapper.toDomain
+import io.github.rribeiro5.koani.character.CharacterField
+import io.github.rribeiro5.koani.character.mapper.toDomain
 import io.github.rribeiro5.koani.util.requireAuth
 import io.github.rribeiro5.koani.util.sanitize
 import io.github.rribeiro5.koani.anime.Anime as AnimeModel
 import io.github.rribeiro5.koani.anime.RankedAnime as RankedAnimeModel
 import io.github.rribeiro5.koani.anime.mapper.toApiValue as toAnimeApiValue
 import io.github.rribeiro5.koani.user.User as UserModel
+import io.github.rribeiro5.koani.character.Character as CharacterModel
 import io.github.rribeiro5.koani.manga.Manga as MangaModel
 import io.github.rribeiro5.koani.manga.RankedManga as RankedMangaModel
 import io.github.rribeiro5.koani.manga.mapper.toApiValue as toMangaApiValue
@@ -86,6 +89,15 @@ public class KoaniClient internal constructor(private val container: KoaniContai
      * Entry point for user-related operations.
      */
     public val user: User by lazy { User(container) }
+
+    /**
+     * Entry point for character-related operations.
+     *
+     * **Note:** Character APIs are experimental because their underlying endpoints are undocumented
+     * on MyAnimeList and may change without notice.
+     */
+    @ExperimentalKoaniApi
+    public val character: Character by lazy { Character(container) }
 
     /**
      * Whether anime and manga list requests should include NSFW content.
@@ -826,6 +838,39 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             }
             return container.userService.getUserDetails(
                 userName = userName,
+                fields = fields?.map { it.fieldName },
+            ).toDomain()
+        }
+    }
+
+    /**
+     * Handles character-related operations.
+     *
+     * **Note:** This class and its methods are experimental because character endpoints are undocumented
+     * on MyAnimeList and may change without notice.
+     */
+    @ExperimentalKoaniApi
+    public class Character internal constructor(private val container: KoaniContainer) {
+
+        /**
+         * Retrieves details for a specific character.
+         *
+         * **Note:** This API is experimental because the character details endpoint (`GET characters/{character_id}`)
+         * is undocumented on MyAnimeList and may change without notice.
+         *
+         * @param characterId The unique identifier of the character.
+         * @param fields The list of optional fields to include in the response.
+         * @return The [CharacterModel] details.
+         * @throws KoaniException if the request fails or the API returns an error response.
+         */
+        @ExperimentalKoaniApi
+        public suspend fun getCharacterDetails(
+            characterId: Int,
+            fields: List<CharacterField>? = null,
+        ): CharacterModel {
+            container.logger.d { "Getting character details for characterId: $characterId" }
+            return container.characterService.getCharacterDetails(
+                characterId = characterId,
                 fields = fields?.map { it.fieldName },
             ).toDomain()
         }

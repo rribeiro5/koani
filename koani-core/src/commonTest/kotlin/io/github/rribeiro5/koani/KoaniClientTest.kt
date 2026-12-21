@@ -10,6 +10,7 @@ import io.github.rribeiro5.koani.anime.dto.AnimeResponses
 import io.github.rribeiro5.koani.auth.MemoryTokenManager
 import io.github.rribeiro5.koani.auth.TokenManager
 import io.github.rribeiro5.koani.auth.dto.TokenResponses
+import io.github.rribeiro5.koani.character.dto.CharacterResponses
 import io.github.rribeiro5.koani.di.KoaniContainer
 import io.github.rribeiro5.koani.di.assertContains
 import io.github.rribeiro5.koani.di.fakeContainer
@@ -1205,6 +1206,30 @@ class KoaniClientTest {
         assertEquals(1, result.posts.data.size)
         assertEquals("Welcome to our community!", result.posts.data[0].body)
         assertEquals("Do you like MAL?", result.poll?.question)
+    }
+    // endregion
+
+    // region Character tests
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `getCharacterDetails should return mapped character details`() = runTest {
+        val container = fakeContainer(
+            requestHandler = {
+                respond(
+                    content = CharacterResponses.CHARACTER_DETAILS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val result = subject.character.getCharacterDetails(66171)
+
+        assertEquals(66171, result.id)
+        assertEquals("Kyouko", result.firstName)
+        assertEquals("Hori", result.lastName)
+        assertEquals(13026, result.numFavorites)
     }
     // endregion
 }
