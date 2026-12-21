@@ -54,6 +54,26 @@ println("Synopsis: ${anime.synopsis}")
 
 * **API Endpoint:** [`GET /anime/{anime_id}`](https://myanimelist.net/apiconfig/references/api/v2#operation/anime_anime_id_get)
 
+## Anime Characters
+
+:::warning Undocumented API
+The `GET /anime/{anime_id}/characters` endpoint is undocumented by MyAnimeList. This experimental API may change or stop working without notice and has no official API reference link.
+:::
+
+Use `getAnimeCharacters` to retrieve a paginated list of characters and their roles in an anime:
+
+```kotlin
+import io.github.rribeiro5.koani.ExperimentalKoaniApi
+
+@OptIn(ExperimentalKoaniApi::class)
+val characters = client.anime.getAnimeCharacters(animeId = 1, limit = 10)
+characters.data.forEach { item ->
+    println("${item.character.firstName} ${item.character.lastName} (${item.role})")
+}
+```
+
+* **API Endpoint:** `GET /anime/{anime_id}/characters` (undocumented by MyAnimeList; no official API reference)
+
 ## Anime Rankings
 
 Query top-ranked anime by category using `AnimeRankingType`:

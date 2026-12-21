@@ -1,7 +1,10 @@
 package io.github.rribeiro5.koani
 
 import io.github.rribeiro5.koani.anime.Anime
+import io.github.rribeiro5.koani.anime.AnimeCharacter
 import io.github.rribeiro5.koani.anime.AnimeField
+import io.github.rribeiro5.koani.character.Character
+import io.github.rribeiro5.koani.character.CharacterField
 import io.github.rribeiro5.koani.anime.AnimeRankingType
 import io.github.rribeiro5.koani.anime.RankedAnime
 import io.github.rribeiro5.koani.anime.Season
@@ -63,6 +66,27 @@ class AnimeResultExtensionsTest {
         val thrown = assertFailsWith<CancellationException> { anime.getAnimeListWithResult() }
 
         assertSame(exception, thrown)
+    }
+
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `getAnimeCharactersWithResult delegates all parameters`() = runTest {
+        val anime = mockk<KoaniClient.Anime>()
+        val fields = listOf(CharacterField.FIRST_NAME, CharacterField.BIOGRAPHY)
+        val expected = PaginatedList(
+            data = listOf(AnimeCharacter(character = Character(id = 66171), role = "Main")),
+            paging = PagingData(limit = 1),
+        )
+        coEvery { anime.getAnimeCharacters(animeId = 42897, limit = 1, offset = 0, fields = fields) } returns expected
+
+        assertSame(
+            expected,
+            anime.getAnimeCharactersWithResult(animeId = 42897, limit = 1, offset = 0, fields = fields).getOrThrow(),
+        )
+
+        coVerify(exactly = 1) {
+            anime.getAnimeCharacters(animeId = 42897, limit = 1, offset = 0, fields = fields)
+        }
     }
 
     @Test

@@ -1,0 +1,40 @@
+---
+sidebar_position: 6
+title: Industry API Guide
+description: Retrieve details for MyAnimeList industry people.
+---
+
+# Industry API Guide
+
+The `client.industry` service provides details for people in the MyAnimeList industry database.
+
+## Fetching Person Details
+
+:::warning Undocumented API
+The `GET /people/{person_id}` endpoint is undocumented by MyAnimeList. This experimental API may change or stop working without notice and has no official API reference link.
+:::
+
+Use `getPersonDetails` with the person's ID. The returned `Person` includes their names, alternate names, favorites, picture, birthday, and additional information when available:
+
+```kotlin
+import io.github.rribeiro5.koani.ExperimentalKoaniApi
+import io.github.rribeiro5.koani.industry.PersonField
+
+@OptIn(ExperimentalKoaniApi::class)
+val person = client.industry.getPersonDetails(
+    personId = 34785,
+    fields = listOf(
+        PersonField.FIRST_NAME,
+        PersonField.LAST_NAME,
+        PersonField.ALTERNATIVE_NAMES,
+        PersonField.BIRTHDAY,
+        PersonField.MORE
+    )
+)
+
+println("${person.firstName} ${person.lastName}")
+println("Also known as: ${person.alternativeNames?.joinToString()}")
+println("Birthday: ${person.birthday}")
+```
+
+* **API Endpoint:** `GET /people/{person_id}` (undocumented by MyAnimeList; no official API reference)

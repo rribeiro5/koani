@@ -1,5 +1,7 @@
 package io.github.rribeiro5.koani.anime
 
+import io.github.rribeiro5.koani.ExperimentalKoaniApi
+import io.github.rribeiro5.koani.character.Character
 import io.github.rribeiro5.koani.core.AlternativeTitles
 import io.github.rribeiro5.koani.core.Genre
 import io.github.rribeiro5.koani.core.Nsfw
@@ -109,6 +111,21 @@ public data class RankedAnime(
 public data class UserAnimeListItem(
     val anime: Anime,
     val listStatus: UserAnimeListStatus? = null,
+)
+
+/**
+ * Represents a character associated with an anime, including their role.
+ *
+ * **Note:** This model is experimental because character endpoints are undocumented
+ * on MyAnimeList and may change without notice.
+ *
+ * @property character The character details.
+ * @property role The role of the character in the anime (e.g., Main, Supporting).
+ */
+@ExperimentalKoaniApi
+public data class AnimeCharacter(
+    val character: Character,
+    val role: String? = null,
 )
 
 /**

@@ -10,6 +10,7 @@ import io.github.rribeiro5.koani.anime.dto.AnimeResponses
 import io.github.rribeiro5.koani.auth.MemoryTokenManager
 import io.github.rribeiro5.koani.auth.TokenManager
 import io.github.rribeiro5.koani.auth.dto.TokenResponses
+import io.github.rribeiro5.koani.character.dto.CharacterResponses
 import io.github.rribeiro5.koani.di.KoaniContainer
 import io.github.rribeiro5.koani.di.assertContains
 import io.github.rribeiro5.koani.di.fakeContainer
@@ -20,6 +21,7 @@ import io.github.rribeiro5.koani.error.OAuthAuthorizationException
 import io.github.rribeiro5.koani.error.UnauthorizedException
 import io.github.rribeiro5.koani.error.dto.ErrorResponses
 import io.github.rribeiro5.koani.forum.dto.ForumResponses
+import io.github.rribeiro5.koani.industry.dto.PersonResponses
 import io.github.rribeiro5.koani.manga.MangaField
 import io.github.rribeiro5.koani.manga.MangaRankingType
 import io.github.rribeiro5.koani.manga.UserMangaListSortOption
@@ -37,6 +39,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalKermitApi::class)
@@ -589,6 +592,27 @@ class KoaniClientTest {
         assertEquals("id,mean,rank", capturedFields)
     }
 
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `getAnimeCharacters should return mapped anime characters`() = runTest {
+        val container = fakeContainer(
+            requestHandler = {
+                respond(
+                    content = AnimeResponses.ANIME_CHARACTERS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val result = subject.anime.getAnimeCharacters(42897)
+
+        assertEquals(1, result.data.size)
+        assertEquals(66171, result.data[0].character.id)
+        assertEquals("Main", result.data[0].role)
+    }
+
     @Test
     fun `getAnimeRanking should return ranked anime list`() = runTest {
         val container = fakeContainer(
@@ -1067,6 +1091,43 @@ class KoaniClientTest {
     // endregion
 
     // region User tests
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `getFriends should return mapped friends`() = runTest {
+        val container = fakeContainer(
+            tokenManager = authenticatedTokenManager(),
+            requestHandler = {
+                respond(
+                    content = UserResponses.USER_FRIENDS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val result = subject.user.getFriends()
+
+        assertEquals(1, result.data.size)
+        assertEquals(13271024, result.data[0].id)
+        assertEquals("rafa_ribeiro1", result.data[0].name)
+        assertEquals("", result.data[0].location)
+        assertNotNull(result.data[0].joinedAt)
+    }
+
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `getFriends should throw early UnauthorizedException when not authenticated`() = runTest {
+        val subject = createSubject(fakeContainer())
+
+        val exception = assertFailsWith<UnauthorizedException> {
+            subject.user.getFriends()
+        }
+
+        assertEquals(null, exception.error)
+        assertEquals("User is not authenticated", exception.apiMessage)
+    }
+
     @Test
     fun `getUserDetails should return mapped user details`() = runTest {
         val container = fakeContainer(
@@ -1206,5 +1267,58 @@ class KoaniClientTest {
         assertEquals("Welcome to our community!", result.posts.data[0].body)
         assertEquals("Do you like MAL?", result.poll?.question)
     }
+    // endregion
+
+    // region Character tests
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `getCharacterDetails should return mapped character details`() = runTest {
+        val container = fakeContainer(
+            requestHandler = {
+                respond(
+                    content = CharacterResponses.CHARACTER_DETAILS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val result = subject.character.getCharacterDetails(66171)
+
+        assertEquals(66171, result.id)
+        assertEquals("Kyouko", result.firstName)
+        assertEquals("Hori", result.lastName)
+        assertEquals(13026, result.numFavorites)
+    }
+    // endregion
+
+    // region Industry tests
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `getPersonDetails should return mapped person details`() = runTest {
+        val container = fakeContainer(
+            requestHandler = {
+                respond(
+                    content = PersonResponses.PERSON_DETAILS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val result = subject.industry.getPersonDetails(34785)
+
+        assertEquals(34785, result.id)
+        assertEquals("Rie", result.firstName)
+        assertEquals("Takahashi", result.lastName)
+        assertEquals(listOf("Rieri", "Rii-chan"), result.alternativeNames)
+        assertEquals(63417, result.numFavorites)
+        assertEquals("https://cdn.myanimelist.net/images/voiceactors/3/86541.jpg", result.mainPicture?.medium)
+        assertEquals("1994-02-27", result.birthday.toString())
+        assertEquals("Birthplace: Saitama Prefecture, Japan<br />\r\nBlood Type: A", result.more)
+    }
+
     // endregion
 }

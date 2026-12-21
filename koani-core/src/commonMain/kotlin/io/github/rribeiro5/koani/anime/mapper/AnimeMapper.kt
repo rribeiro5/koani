@@ -1,6 +1,8 @@
 package io.github.rribeiro5.koani.anime.mapper
 
+import io.github.rribeiro5.koani.ExperimentalKoaniApi
 import io.github.rribeiro5.koani.anime.Anime
+import io.github.rribeiro5.koani.anime.AnimeCharacter
 import io.github.rribeiro5.koani.anime.AnimeNode
 import io.github.rribeiro5.koani.anime.AnimeStatus
 import io.github.rribeiro5.koani.anime.Broadcast
@@ -22,6 +24,7 @@ import io.github.rribeiro5.koani.anime.UserAnimeListItem
 import io.github.rribeiro5.koani.anime.UserAnimeListStatus
 import io.github.rribeiro5.koani.anime.UserAnimeListStatusType
 import io.github.rribeiro5.koani.anime.Video
+import io.github.rribeiro5.koani.anime.dto.AnimeCharacterEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeNodeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeRankingEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.AnimeResponse
@@ -37,6 +40,7 @@ import io.github.rribeiro5.koani.anime.dto.ThemeResponse
 import io.github.rribeiro5.koani.anime.dto.UserAnimeListEdgeResponse
 import io.github.rribeiro5.koani.anime.dto.UserAnimeListStatusResponse
 import io.github.rribeiro5.koani.anime.dto.VideoResponse
+import io.github.rribeiro5.koani.character.mapper.toDomain
 import io.github.rribeiro5.koani.core.mapper.toDate
 import io.github.rribeiro5.koani.core.mapper.toDateTime
 import io.github.rribeiro5.koani.core.mapper.toDomain
@@ -174,6 +178,12 @@ internal fun AnimeRankingEdgeResponse.toDomain(): RankedAnime = RankedAnime(
 internal fun UserAnimeListEdgeResponse.toDomain(): UserAnimeListItem = UserAnimeListItem(
     anime = node.toDomain(),
     listStatus = listStatus?.toDomain()
+)
+
+@OptIn(ExperimentalKoaniApi::class)
+internal fun AnimeCharacterEdgeResponse.toDomain(): AnimeCharacter = AnimeCharacter(
+    character = node.toDomain(),
+    role = role
 )
 
 internal fun MangaNodeResponse.toDomain(): MangaNode = MangaNode(

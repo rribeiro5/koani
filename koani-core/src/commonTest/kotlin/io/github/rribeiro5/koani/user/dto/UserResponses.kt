@@ -1,6 +1,20 @@
 package io.github.rribeiro5.koani.user.dto
 
 internal object UserResponses {
+    val USER_FRIENDS = """
+        {
+          "data": [
+            {
+              "id": 13271024,
+              "name": "rafa_ribeiro1",
+              "location": "",
+              "joined_at": "2021-07-11T18:51:45+00:00"
+            }
+          ],
+          "paging": {}
+        }
+    """.trimIndent()
+
     val USER_DETAILS = """
         {
           "id": 1,

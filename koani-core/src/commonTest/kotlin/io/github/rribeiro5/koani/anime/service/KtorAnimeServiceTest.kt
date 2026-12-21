@@ -74,6 +74,23 @@ class KtorAnimeServiceTest {
     }
 
     @Test
+    fun `getAnimeCharacters should return anime characters`() = runTest {
+        val subject = createSubject {
+            respond(
+                content = AnimeResponses.ANIME_CHARACTERS,
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        val result = subject.getAnimeCharacters(animeId = 42897)
+
+        assertEquals(1, result.data.size)
+        assertEquals(66171, result.data[0].node.id)
+        assertEquals("Main", result.data[0].role)
+    }
+
+    @Test
     fun `getAnimeRanking should return ranked anime list`() = runTest {
         val subject = createSubject {
             respond(

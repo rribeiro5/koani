@@ -31,12 +31,19 @@ import io.github.rribeiro5.koani.manga.UserMangaListStatusType
 import io.github.rribeiro5.koani.manga.mapper.toDomain
 import io.github.rribeiro5.koani.user.UserField
 import io.github.rribeiro5.koani.user.mapper.toDomain
+import io.github.rribeiro5.koani.character.CharacterField
+import io.github.rribeiro5.koani.character.mapper.toDomain
+import io.github.rribeiro5.koani.industry.PersonField
+import io.github.rribeiro5.koani.industry.mapper.toDomain
 import io.github.rribeiro5.koani.util.requireAuth
 import io.github.rribeiro5.koani.util.sanitize
 import io.github.rribeiro5.koani.anime.Anime as AnimeModel
+import io.github.rribeiro5.koani.anime.AnimeCharacter as AnimeCharacterModel
 import io.github.rribeiro5.koani.anime.RankedAnime as RankedAnimeModel
 import io.github.rribeiro5.koani.anime.mapper.toApiValue as toAnimeApiValue
 import io.github.rribeiro5.koani.user.User as UserModel
+import io.github.rribeiro5.koani.character.Character as CharacterModel
+import io.github.rribeiro5.koani.industry.Person as PersonModel
 import io.github.rribeiro5.koani.manga.Manga as MangaModel
 import io.github.rribeiro5.koani.manga.RankedManga as RankedMangaModel
 import io.github.rribeiro5.koani.manga.mapper.toApiValue as toMangaApiValue
@@ -86,6 +93,24 @@ public class KoaniClient internal constructor(private val container: KoaniContai
      * Entry point for user-related operations.
      */
     public val user: User by lazy { User(container) }
+
+    /**
+     * Entry point for character-related operations.
+     *
+     * **Note:** Character APIs are experimental because their underlying endpoints are undocumented
+     * on MyAnimeList and may change without notice.
+     */
+    @ExperimentalKoaniApi
+    public val character: Character by lazy { Character(container) }
+
+    /**
+     * Entry point for industry-related operations.
+     *
+     * **Note:** Industry APIs are experimental because their underlying endpoints are undocumented
+     * on MyAnimeList and may change without notice.
+     */
+    @ExperimentalKoaniApi
+    public val industry: Industry by lazy { Industry(container) }
 
     /**
      * Whether anime and manga list requests should include NSFW content.
@@ -363,6 +388,35 @@ public class KoaniClient internal constructor(private val container: KoaniContai
                 animeId = animeId,
                 fields = fields?.map { it.fieldName },
             ).toDomain()
+        }
+
+        /**
+         * Retrieves the list of characters for a specific anime.
+         *
+         * **Note:** This API is experimental because the anime characters endpoint (`GET anime/{anime_id}/characters`)
+         * is undocumented on MyAnimeList and may change without notice.
+         *
+         * @param animeId The unique identifier of the anime.
+         * @param limit The maximum number of results to return.
+         * @param offset The number of results to skip.
+         * @param fields The list of optional fields to include in the character response.
+         * @return A [PaginatedList] of [AnimeCharacterModel] items.
+         * @throws KoaniException if the request fails or the API returns an error response.
+         */
+        @ExperimentalKoaniApi
+        public suspend fun getAnimeCharacters(
+            animeId: Int,
+            limit: Int? = null,
+            offset: Int? = null,
+            fields: List<CharacterField>? = null,
+        ): PaginatedList<AnimeCharacterModel> {
+            container.logger.d { "Getting characters for animeId: $animeId" }
+            return container.animeService.getAnimeCharacters(
+                animeId = animeId,
+                limit = limit,
+                offset = offset,
+                fields = fields?.map { it.fieldName },
+            ).toPaginatedList { it.toDomain() }
         }
 
         /**
@@ -826,6 +880,106 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             }
             return container.userService.getUserDetails(
                 userName = userName,
+                fields = fields?.map { it.fieldName },
+            ).toDomain()
+        }
+
+        /**
+         * Retrieves the authenticated user's friends.
+         *
+         * **Note:** This API is experimental because the friends endpoint (`GET users/@me/friends`)
+         * is undocumented on MyAnimeList and may change without notice. Currently, only "@me" is supported.
+         *
+         * @param userName The username. Defaults to "@me" for the authenticated user.
+         * @param limit The maximum number of results to return.
+         * @param offset The number of results to skip.
+         * @param fields The optional fields to include in each user response.
+         * @return A [PaginatedList] of [UserModel] items.
+         * @throws KoaniException if the request fails or the user is not authenticated for `"@me"`.
+         */
+        @ExperimentalKoaniApi
+        public suspend fun getFriends(
+            userName: String = "@me",
+            limit: Int? = null,
+            offset: Int? = null,
+            fields: List<UserField>? = null,
+        ): PaginatedList<UserModel> {
+            container.logger.d { "Getting friends for user: $userName" }
+            if (userName.equals("@me", ignoreCase = true)) {
+                requireAuth(container.tokenManager.accessToken()) {
+                    "User is not authenticated".also { container.logger.e(it) }
+                }
+            }
+            return container.userService.getFriends(
+                userName = userName,
+                limit = limit,
+                offset = offset,
+                fields = fields?.map { it.fieldName },
+            ).toPaginatedList { it.toDomain() }
+        }
+    }
+
+    /**
+     * Handles character-related operations.
+     *
+     * **Note:** This class and its methods are experimental because character endpoints are undocumented
+     * on MyAnimeList and may change without notice.
+     */
+    @ExperimentalKoaniApi
+    public class Character internal constructor(private val container: KoaniContainer) {
+
+        /**
+         * Retrieves details for a specific character.
+         *
+         * **Note:** This API is experimental because the character details endpoint (`GET characters/{character_id}`)
+         * is undocumented on MyAnimeList and may change without notice.
+         *
+         * @param characterId The unique identifier of the character.
+         * @param fields The list of optional fields to include in the response.
+         * @return The [CharacterModel] details.
+         * @throws KoaniException if the request fails or the API returns an error response.
+         */
+        @ExperimentalKoaniApi
+        public suspend fun getCharacterDetails(
+            characterId: Int,
+            fields: List<CharacterField>? = null,
+        ): CharacterModel {
+            container.logger.d { "Getting character details for characterId: $characterId" }
+            return container.characterService.getCharacterDetails(
+                characterId = characterId,
+                fields = fields?.map { it.fieldName },
+            ).toDomain()
+        }
+    }
+
+    /**
+     * Handles industry-related operations.
+     *
+     * **Note:** This class and its methods are experimental because industry endpoints are undocumented
+     * on MyAnimeList and may change without notice.
+     */
+    @ExperimentalKoaniApi
+    public class Industry internal constructor(private val container: KoaniContainer) {
+
+        /**
+         * Retrieves details for a specific industry person.
+         *
+         * **Note:** This API is experimental because the person details endpoint (`GET people/{person_id}`)
+         * is undocumented on MyAnimeList and may change without notice.
+         *
+         * @param personId The unique identifier of the person.
+         * @param fields The list of optional fields to include in the response.
+         * @return The [PersonModel] details.
+         * @throws KoaniException if the request fails or the API returns an error response.
+         */
+        @ExperimentalKoaniApi
+        public suspend fun getPersonDetails(
+            personId: Int,
+            fields: List<PersonField>? = null,
+        ): PersonModel {
+            container.logger.d { "Getting person details for personId: $personId" }
+            return container.industryService.getPersonDetails(
+                personId = personId,
                 fields = fields?.map { it.fieldName },
             ).toDomain()
         }

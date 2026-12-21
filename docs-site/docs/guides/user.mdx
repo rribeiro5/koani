@@ -43,6 +43,38 @@ println("Mean Score: ${userProfile.animeStatistics?.meanScore}")
 As of the current MyAnimeList API v2 implementation, only the authenticated user profile (`"@me"`) is supported by the MyAnimeList backend for this endpoint.
 :::
 
+## Fetching the Authenticated User's Friends
+
+:::warning Undocumented API
+The `GET /users/{user_name}/friends` endpoint is undocumented by MyAnimeList. This experimental API may change or stop working without notice and has no official API reference link.
+:::
+
+The friends list requires authentication and is returned as a paginated list:
+
+```kotlin
+import io.github.rribeiro5.koani.ExperimentalKoaniApi
+import io.github.rribeiro5.koani.user.UserField
+
+@OptIn(ExperimentalKoaniApi::class)
+val friends = client.user.getFriends(
+    userName = "@me",
+    limit = 20,
+    fields = listOf(UserField.ID, UserField.NAME, UserField.LOCATION, UserField.JOINED_AT)
+)
+
+friends.data.forEach { friend ->
+    println("${friend.name} (${friend.location})")
+}
+```
+
+The endpoint supports `UserField.ID`, `UserField.NAME`, `UserField.LOCATION`, and `UserField.JOINED_AT`.
+
+* **API Endpoint:** `GET /users/{user_name}/friends` (undocumented by MyAnimeList; no official API reference)
+
+:::note Note
+As of the current MyAnimeList API v2 implementation, only the authenticated user profile (`"@me"`) is supported by the MyAnimeList backend for this endpoint.
+:::
+
 ## Available User Fields
 
 When fetching user profile details, you can request specific fields using `UserField`:
