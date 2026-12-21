@@ -3,6 +3,6 @@
   "position": 4,
   "link": {
     "type": "generated-index",
-    "description": "Guides for querying Anime, Manga, User Profile, and Forum endpoints using Koani."
+    "description": "Guides for querying Anime, Character, Industry, Manga, User Profile, and Forum endpoints using Koani."
   }
 }

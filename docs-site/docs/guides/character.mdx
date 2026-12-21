@@ -1,0 +1,32 @@
+---
+sidebar_position: 5
+title: Character API Guide
+description: Retrieve details for MyAnimeList characters.
+---
+
+# Character API Guide
+
+The `client.character` service provides details for MyAnimeList characters.
+
+## Fetching Character Details
+
+:::warning Undocumented API
+The `GET /characters/{character_id}` endpoint is undocumented by MyAnimeList. This experimental API may change or stop working without notice and has no official API reference.
+:::
+
+Use `getCharacterDetails` to retrieve a character by ID:
+
+```kotlin
+import io.github.rribeiro5.koani.ExperimentalKoaniApi
+import io.github.rribeiro5.koani.character.CharacterField
+
+@OptIn(ExperimentalKoaniApi::class)
+val character = client.character.getCharacterDetails(
+    characterId = 66171,
+    fields = listOf(CharacterField.FIRST_NAME, CharacterField.LAST_NAME, CharacterField.NUM_FAVORITES)
+)
+
+println("${character.firstName} ${character.lastName}: ${character.numFavorites} favorites")
+```
+
+* **API Endpoint:** `GET /characters/{character_id}` (undocumented by MyAnimeList; no official API reference)
