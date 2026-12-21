@@ -21,6 +21,7 @@ import io.github.rribeiro5.koani.error.OAuthAuthorizationException
 import io.github.rribeiro5.koani.error.UnauthorizedException
 import io.github.rribeiro5.koani.error.dto.ErrorResponses
 import io.github.rribeiro5.koani.forum.dto.ForumResponses
+import io.github.rribeiro5.koani.industry.dto.PersonResponses
 import io.github.rribeiro5.koani.manga.MangaField
 import io.github.rribeiro5.koani.manga.MangaRankingType
 import io.github.rribeiro5.koani.manga.UserMangaListSortOption
@@ -1290,5 +1291,34 @@ class KoaniClientTest {
         assertEquals("Hori", result.lastName)
         assertEquals(13026, result.numFavorites)
     }
+    // endregion
+
+    // region Industry tests
+    @OptIn(ExperimentalKoaniApi::class)
+    @Test
+    fun `getPersonDetails should return mapped person details`() = runTest {
+        val container = fakeContainer(
+            requestHandler = {
+                respond(
+                    content = PersonResponses.PERSON_DETAILS,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        )
+        val subject = createSubject(container)
+
+        val result = subject.industry.getPersonDetails(34785)
+
+        assertEquals(34785, result.id)
+        assertEquals("Rie", result.firstName)
+        assertEquals("Takahashi", result.lastName)
+        assertEquals(listOf("Rieri", "Rii-chan"), result.alternativeNames)
+        assertEquals(63417, result.numFavorites)
+        assertEquals("https://cdn.myanimelist.net/images/voiceactors/3/86541.jpg", result.mainPicture?.medium)
+        assertEquals("1994-02-27", result.birthday.toString())
+        assertEquals("Birthplace: Saitama Prefecture, Japan<br />\r\nBlood Type: A", result.more)
+    }
+
     // endregion
 }

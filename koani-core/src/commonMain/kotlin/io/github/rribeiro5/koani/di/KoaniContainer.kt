@@ -14,6 +14,8 @@ import io.github.rribeiro5.koani.user.service.UserService
 import io.github.rribeiro5.koani.user.service.KtorUserService
 import io.github.rribeiro5.koani.character.service.CharacterService
 import io.github.rribeiro5.koani.character.service.KtorCharacterService
+import io.github.rribeiro5.koani.industry.service.IndustryService
+import io.github.rribeiro5.koani.industry.service.KtorIndustryService
 import io.github.rribeiro5.koani.manga.service.KtorMangaService
 import io.github.rribeiro5.koani.manga.service.MangaService
 import io.github.rribeiro5.koani.auth.MemoryTokenManager
@@ -97,4 +99,6 @@ internal class KoaniContainer(
     val userService: UserService = KtorUserService(httpClient)
 
     val characterService: CharacterService = KtorCharacterService(httpClient)
+
+    val industryService: IndustryService = KtorIndustryService(httpClient)
 }

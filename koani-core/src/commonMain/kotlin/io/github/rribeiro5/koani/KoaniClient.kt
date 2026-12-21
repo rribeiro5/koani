@@ -33,6 +33,8 @@ import io.github.rribeiro5.koani.user.UserField
 import io.github.rribeiro5.koani.user.mapper.toDomain
 import io.github.rribeiro5.koani.character.CharacterField
 import io.github.rribeiro5.koani.character.mapper.toDomain
+import io.github.rribeiro5.koani.industry.PersonField
+import io.github.rribeiro5.koani.industry.mapper.toDomain
 import io.github.rribeiro5.koani.util.requireAuth
 import io.github.rribeiro5.koani.util.sanitize
 import io.github.rribeiro5.koani.anime.Anime as AnimeModel
@@ -41,6 +43,7 @@ import io.github.rribeiro5.koani.anime.RankedAnime as RankedAnimeModel
 import io.github.rribeiro5.koani.anime.mapper.toApiValue as toAnimeApiValue
 import io.github.rribeiro5.koani.user.User as UserModel
 import io.github.rribeiro5.koani.character.Character as CharacterModel
+import io.github.rribeiro5.koani.industry.Person as PersonModel
 import io.github.rribeiro5.koani.manga.Manga as MangaModel
 import io.github.rribeiro5.koani.manga.RankedManga as RankedMangaModel
 import io.github.rribeiro5.koani.manga.mapper.toApiValue as toMangaApiValue
@@ -99,6 +102,15 @@ public class KoaniClient internal constructor(private val container: KoaniContai
      */
     @ExperimentalKoaniApi
     public val character: Character by lazy { Character(container) }
+
+    /**
+     * Entry point for industry-related operations.
+     *
+     * **Note:** Industry APIs are experimental because their underlying endpoints are undocumented
+     * on MyAnimeList and may change without notice.
+     */
+    @ExperimentalKoaniApi
+    public val industry: Industry by lazy { Industry(container) }
 
     /**
      * Whether anime and manga list requests should include NSFW content.
@@ -922,6 +934,39 @@ public class KoaniClient internal constructor(private val container: KoaniContai
             container.logger.d { "Getting character details for characterId: $characterId" }
             return container.characterService.getCharacterDetails(
                 characterId = characterId,
+                fields = fields?.map { it.fieldName },
+            ).toDomain()
+        }
+    }
+
+    /**
+     * Handles industry-related operations.
+     *
+     * **Note:** This class and its methods are experimental because industry endpoints are undocumented
+     * on MyAnimeList and may change without notice.
+     */
+    @ExperimentalKoaniApi
+    public class Industry internal constructor(private val container: KoaniContainer) {
+
+        /**
+         * Retrieves details for a specific industry person.
+         *
+         * **Note:** This API is experimental because the person details endpoint (`GET people/{person_id}`)
+         * is undocumented on MyAnimeList and may change without notice.
+         *
+         * @param personId The unique identifier of the person.
+         * @param fields The list of optional fields to include in the response.
+         * @return The [PersonModel] details.
+         * @throws KoaniException if the request fails or the API returns an error response.
+         */
+        @ExperimentalKoaniApi
+        public suspend fun getPersonDetails(
+            personId: Int,
+            fields: List<PersonField>? = null,
+        ): PersonModel {
+            container.logger.d { "Getting person details for personId: $personId" }
+            return container.industryService.getPersonDetails(
+                personId = personId,
                 fields = fields?.map { it.fieldName },
             ).toDomain()
         }

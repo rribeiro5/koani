@@ -5,8 +5,8 @@ import io.github.rribeiro5.koani.ExperimentalKoaniApi
 /**
  * Represents the optional fields that can be requested when retrieving character information.
  *
- * **Note:** This enum is experimental because the character details endpoint (`GET characters/{character_id}`)
- * is undocumented on MyAnimeList and may change without notice.
+ * **Note:** This enum is experimental because the character endpoints
+ * are undocumented on MyAnimeList and may change without notice.
  */
 @ExperimentalKoaniApi
 public enum class CharacterField(internal val fieldName: String) {
